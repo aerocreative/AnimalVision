@@ -1,0 +1,66 @@
+/* Look and type come from the Animal POV Goggles poster: beige paper, park-sign green, Alegreya. */
+@font-face { font-family: Alegreya; font-weight: 800; font-display: swap; src: url(fonts/alegreya-800.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url(fonts/alegreya-sans-500.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 700; font-display: swap; src: url(fonts/alegreya-sans-700.woff2) format("woff2"); }
+
+:root { --paper: #efe6d2; --paper-dark: #e3d7bb; --green: #3e5a35; --ink: #2b2a22; --line: #b9ab8a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1.125rem/1.4 "Alegreya Sans", "Trebuchet MS", sans-serif; }
+#home { max-width: 70rem; margin: 0 auto; padding: 1.25rem max(1.25rem, env(safe-area-inset-left)) 3rem; }
+
+h1, h2, strong { font-family: Alegreya, Georgia, serif; font-weight: 800; color: var(--green); line-height: 1.05; }
+h1 { margin: 0; font-size: clamp(2.2rem, 7vw, 3.4rem); }
+h2 { margin: 0 0 .5rem; font-size: 1.5rem; }
+p { margin: 0; max-width: 60ch; }
+a, summary { color: var(--green); }
+button, summary, a, input { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+header { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; align-items: center; padding-bottom: .9rem; border-bottom: 3px double var(--green); }
+header p { grid-column: 1 / -1; font-size: 1.25rem; }
+#lang, #leave { min-height: 44px; padding: 0 1rem; border: 2px solid var(--green); border-radius: 4px; background: none; color: var(--green); font: 700 1.05rem "Alegreya Sans", sans-serif; }
+#lang:hover, #leave:hover { background: var(--green); color: var(--paper); }
+#lang:active, #leave:active { background: var(--ink); color: var(--paper); }
+
+/* On a phone the animals swap sides down the page, as on the poster */
+.animal { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: center; width: 100%; padding: .75rem .25rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; }
+.animal:nth-child(even) img { order: 1; }
+.animal img { width: 100%; height: 9.5rem; object-fit: contain; }
+.animal strong { display: block; font-size: 2rem; }
+.animal:hover { background: var(--paper-dark); }
+.animal:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.animal:active { background: var(--line); }
+
+#status { min-height: 1.4em; margin-top: 1rem; font-size: 1.25rem; font-weight: 700; }
+.care { padding: .25rem 0 1.5rem; }
+.how { display: grid; gap: 1.75rem; padding: 1.5rem 0; border-top: 3px double var(--green); }
+ol { margin: 0 0 .75rem; padding-left: 1.3rem; }
+li { padding: .15rem 0; }
+footer { padding-top: 1rem; border-top: 1px solid var(--line); }
+footer details { margin-top: .5rem; }
+footer details p { margin-top: .6rem; }
+summary { padding: .6rem 0; font-weight: 700; }
+
+@media (min-width: 48rem) {
+  .animals { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .animal { grid-template-columns: 1fr; align-content: start; padding: 1.25rem 1rem; border-bottom: 0; }
+  .animal:nth-child(even) img { order: 0; }
+  .animal img { height: 14rem; object-position: bottom; }
+  .how { grid-template-columns: 1fr 1fr; gap: 3rem; }
+}
+
+/* Phone viewer */
+#viewer { position: fixed; inset: 0; background: #000; }
+#viewer canvas { display: block; width: 100%; height: 100%; }
+#next { position: absolute; inset: 0; width: 100%; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+#next:focus-visible { outline-offset: -6px; outline-color: var(--paper); }
+#turn { position: absolute; inset: 0; display: none; place-content: center; max-width: none; padding: 2rem; background: var(--paper); text-align: center; font-size: 1.6rem; pointer-events: none; }
+@media (orientation: portrait) { #turn { display: grid; } }
+#menu { position: absolute; left: 50%; bottom: env(safe-area-inset-bottom); transform: translateX(-50%); max-height: 100%; overflow: auto; padding: 0 1rem; border-radius: 4px 4px 0 0; color: #cfc6b2; text-align: center; }
+#menu summary { min-height: 44px; padding: .6rem; color: inherit; list-style: none; }
+#menu summary::-webkit-details-marker { display: none; }
+#menu[open] { padding-bottom: 1rem; background: var(--paper); color: var(--ink); }
+#menu label { display: block; padding: .3rem 0; text-align: left; }
+#menu input { display: block; width: min(20rem, 80vw); height: 44px; accent-color: var(--green); }
+.cam { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

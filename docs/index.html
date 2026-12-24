@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- connect-src 'none': the page has no way to send the camera picture anywhere -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>See like an animal</title>
+<meta name="description" content="Look around as a honey bee, a black bear or a mule deer, on a Meta Quest 3 or a phone in a Cardboard-style viewer.">
+<meta name="theme-color" content="#efe6d2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/alegreya-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<div id="home">
+  <header>
+    <h1 data-t="title">See like an animal</h1>
+    <button id="lang" type="button" lang="es">Español</button>
+    <p data-t="lede">Pick an animal, then look around through its eyes.</p>
+  </header>
+
+  <main>
+    <div class="animals">
+      <button class="animal" type="button" data-view="1">
+        <img src="img/bee.png" width="387" height="269" alt="">
+        <span><strong data-t="bee">Honey bee</strong> <span data-t="beeLine">Sees UV, blue and green. Red looks dark.</span></span>
+      </button>
+      <button class="animal" type="button" data-view="2">
+        <img src="img/bear.png" width="476" height="355" alt="">
+        <span><strong data-t="bear">Black bear</strong> <span data-t="bearLine">Sees blues and greens. Its nose does the rest.</span></span>
+      </button>
+      <button class="animal" type="button" data-view="3">
+        <img src="img/deer.png" width="712" height="412" alt="">
+        <span><strong data-t="deer">Mule deer</strong> <span data-t="deerLine">Blues pop. Orange blends in with green.</span></span>
+      </button>
+    </div>
+    <p id="status" role="status"></p>
+    <p class="care" data-t="care">Stay in one spot. The picture runs a moment behind and hides the edges of the room. Stop if you feel sick.</p>
+
+    <div class="how">
+      <section>
+        <h2 data-t="questHead">On a Quest 3 or 3S</h2>
+        <ol>
+          <li data-t="quest1">Open this page in the headset's browser.</li>
+          <li data-t="quest2">Pick an animal and allow the cameras.</li>
+          <li data-t="quest3">Pull the trigger, or pinch, to change animals.</li>
+        </ol>
+        <p data-t="questFix">Picture out of line with the room? Change to Your eyes. The right stick moves it and the left stick resizes it. If it trails when you turn your head, push the left stick sideways. Click a stick to start over.</p>
+      </section>
+      <section>
+        <h2 data-t="phoneHead">On a phone in a viewer</h2>
+        <ol>
+          <li data-t="phone1">Use a viewer with a hole for the phone's camera.</li>
+          <li data-t="phone2">Pick an animal, allow the camera and turn the phone sideways.</li>
+          <li data-t="phone3">Tap the screen, or press the viewer's button, to change animals.</li>
+        </ol>
+        <p data-t="phoneFix">Seeing double? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <p data-t="private">The camera picture stays on your device. It isn't saved or sent anywhere.</p>
+    <details>
+      <summary data-t="factsHead">How close is this to the real thing?</summary>
+      <p data-t="factBee">Honey bee: each tile covers about as much as one lens in a bee's eye. Cameras can't pick up ultraviolet, so that part is missing here.</p>
+      <p data-t="factBear">Black bear: two kinds of color cells, where we have three. Exact numbers for black bears weren't available, so the colors use the polar bear's.</p>
+      <p data-t="factDeer">Mule deer: the numbers come from white-tailed deer, a close relative. Deer see much less fine detail than we do, about what these cameras pick up.</p>
+      <p><span data-t="sources">Sources:</span>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5382694">Rigosi 2017</a>,
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3498261">Reser 2012</a>,
+        <a href="https://pubmed.ncbi.nlm.nih.gov/32510783/">Heyward 2021</a>,
+        <a href="https://pubmed.ncbi.nlm.nih.gov/16572322/">Levenson 2006</a>,
+        <a href="https://getd.libs.uga.edu/pdfs/cohen_bradley_s_201105_ms.pdf">Cohen 2011</a>,
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973">Newman and D'Angelo 2024</a>.
+        <span data-t="photos">Photos: USGS Bee Lab, Ken Thomas, US Fish and Wildlife Service.</span></p>
+    </details>
+  </footer>
+</div>
+
+<div id="viewer" hidden>
+  <canvas></canvas>
+  <button id="next" type="button" data-label="next" aria-label="Next animal"></button>
+  <p id="turn" data-t="turn">Turn the phone sideways.</p>
+  <details id="menu">
+    <summary data-t="menu">Menu</summary>
+    <label><span data-t="gap">Space between pictures</span> <input id="gap" type="range" min="50" max="76" step="0.5"></label>
+    <label><span data-t="zoom">Picture size</span> <input id="zoom" type="range" min="0.6" max="1.8" step="0.05"></label>
+    <button id="leave" type="button" data-t="leave">Leave</button>
+  </details>
+</div>
+
+</body>
+</html>

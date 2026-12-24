@@ -1,0 +1,13 @@
+{
+  "name": "animal-vision",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory docs",
+    "test": "node test/check.mjs"
+  },
+  "devDependencies": {
+    "iwer": "2.10.0",
+    "playwright": "1.63.0"
+  }
+}
