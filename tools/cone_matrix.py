@@ -18,6 +18,7 @@ ANIMALS = {
     "bee": (544, 436),   # green and blue cells; the ultraviolet cell (344) is out of a camera's reach
     "bear": (553, 441),  # polar bear values, the closest bear with published peaks
     "deer": (537, 455),  # white-tailed deer values
+    "snake": (554, 482),  # common garter snake values; its ultraviolet cell (360) is out of reach too
 }
 
 
@@ -45,6 +46,9 @@ def row(peak):
     catch = refl @ light / light.sum()
     # Least squares with r + g + b = 1
     m, *_ = np.linalg.lstsq(rgb[:, :2] - rgb[:, 2:], catch - rgb[:, 2], rcond=None)
+    if m[0] < 0:  # a cell can't answer less than nothing to red, so leave red out
+        g = rgb[:, 1] - rgb[:, 2]
+        m = np.array([0, g @ (catch - rgb[:, 2]) / (g @ g)])
     m = np.append(m, 1 - m.sum())
     return m, np.abs(rgb @ m - catch).max()
 

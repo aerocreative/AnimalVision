@@ -6,7 +6,7 @@
 <!-- connect-src 'none': the page has no way to send the camera picture anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>See like an animal</title>
-<meta name="description" content="Look around as a honey bee, a black bear or a mule deer, on a Meta Quest 3 or a phone in a Cardboard-style viewer.">
+<meta name="description" content="Look around as a honey bee, a black bear, a mule deer or a garter snake, on a Meta Quest 3 or a phone in a Cardboard-style viewer.">
 <meta name="theme-color" content="#efe6d2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -28,7 +28,7 @@
     <div class="animals">
       <button class="animal" type="button" data-view="1">
         <img src="img/bee.png" width="387" height="269" alt="">
-        <span><strong data-t="bee">Honey bee</strong> <span data-t="beeLine">Sees UV, blue and green. Red looks dark.</span></span>
+        <span><strong data-t="bee">Honey bee</strong> <span data-t="beeLine">Looks through thousands of tiny lenses. Red looks dark.</span></span>
       </button>
       <button class="animal" type="button" data-view="2">
         <img src="img/bear.png" width="476" height="355" alt="">
@@ -37,6 +37,10 @@
       <button class="animal" type="button" data-view="3">
         <img src="img/deer.png" width="712" height="412" alt="">
         <span><strong data-t="deer">Mule deer</strong> <span data-t="deerLine">Blues pop. Orange blends in with green.</span></span>
+      </button>
+      <button class="animal" type="button" data-view="4">
+        <img src="img/snake.png" width="691" height="349" alt="">
+        <span><strong data-t="snake">Garter snake</strong> <span data-t="snakeLine">Sees UV, blue and green. Smells with its tongue.</span></span>
       </button>
     </div>
     <p id="status" role="status"></p>
@@ -48,7 +52,7 @@
         <ol>
           <li data-t="quest1">Open this page in the headset's browser.</li>
           <li data-t="quest2">Pick an animal and allow the cameras.</li>
-          <li data-t="quest3">Pull the trigger, or pinch, to change animals.</li>
+          <li data-t="quest3">Pull the right trigger, or pinch, for the next animal. Your left hand goes back one.</li>
         </ol>
         <p data-t="questFix">Picture out of line with the room? Change to Your eyes. The right stick moves it and the left stick resizes it. If it trails when you turn your head, push the left stick sideways. Click a stick to start over.</p>
       </section>
@@ -68,17 +72,24 @@
     <p data-t="private">The camera picture stays on your device. It isn't saved or sent anywhere.</p>
     <details>
       <summary data-t="factsHead">How close is this to the real thing?</summary>
-      <p data-t="factBee">Honey bee: each tile covers about as much as one lens in a bee's eye. Cameras can't pick up ultraviolet, so that part is missing here.</p>
+      <p data-t="factBee">Honey bee: each eye has about 5,400 lenses, and each tile here covers about as much as one of them. The dark rims are only there to show you the lenses. Bees also see ultraviolet, but cameras can't pick it up, so it's missing here.</p>
       <p data-t="factBear">Black bear: two kinds of color cells, where we have three. Exact numbers for black bears weren't available, so the colors use the polar bear's.</p>
       <p data-t="factDeer">Mule deer: the numbers come from white-tailed deer, a close relative. Deer see much less fine detail than we do, about what these cameras pick up.</p>
+      <p data-t="factSnake">Garter snake: the western terrestrial garter snake lives just north of Nederland, at Caribou Ranch. The colors come from the common garter snake and the sharpness from a water snake, both close relatives. Its ultraviolet is missing here too. Garter snakes can't sense heat the way rattlesnakes do.</p>
       <p><span data-t="sources">Sources:</span>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3584085">Streinzer 2013</a>,
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5382694">Rigosi 2017</a>,
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3498261">Reser 2012</a>,
         <a href="https://pubmed.ncbi.nlm.nih.gov/32510783/">Heyward 2021</a>,
         <a href="https://pubmed.ncbi.nlm.nih.gov/16572322/">Levenson 2006</a>,
         <a href="https://getd.libs.uga.edu/pdfs/cohen_bradley_s_201105_ms.pdf">Cohen 2011</a>,
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973">Newman and D'Angelo 2024</a>.
-        <span data-t="photos">Photos: USGS Bee Lab, Ken Thomas, US Fish and Wildlife Service.</span></p>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10854973">Newman and D'Angelo 2024</a>,
+        <a href="https://assets.bouldercounty.gov/wp-content/uploads/2017/03/caribou-ranch-management-plan.pdf">Boulder County 2002</a>,
+        <a href="https://link.springer.com/doi/10.1007/s003590050096">Sillman 1997</a>,
+        <a href="https://link.springer.com/doi/10.1007/s00359-007-0240-z">Baker 2007</a>,
+        <a href="https://pubs.usgs.gov/publication/70026477">Mullin 2004</a>,
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2855400">Gracheva 2010</a>.
+        <span data-t="photos">Photos: USGS Bee Lab, Ken Thomas, US Fish and Wildlife Service. Snake by Kristof Zyskowski and Yulia Bereshpolova, CC BY 2.0, background removed.</span></p>
     </details>
   </footer>
 </div>

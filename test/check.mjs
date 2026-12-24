@@ -83,21 +83,24 @@ async function phone() {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-home-wide.png`, fullPage: true });
   await page.locator('[data-view="1"]').click();
   await page.waitForFunction(() => !document.getElementById('viewer').hidden);
-  for (const name of ['bee', 'bear', 'deer', 'human']) {
-    await page.waitForTimeout(700);
+  for (const name of ['bee', 'bear', 'deer', 'snake', 'human']) {
+    await page.waitForTimeout(name === 'bee' ? 2500 : 700); // the bee's lenses take a second to grow
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-${name}.png` });
     if (!scene) {
-      // The bee's 1.7 degree tiles are far smaller than the colour strips, so strip centres stay clean.
       const shot = await page.screenshot({ type: 'png' });
       const seen = await page.evaluate(async (b64) => {
         const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
         const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
         const x = c.getContext('2d'); x.drawImage(img, 0, 0);
         // Leaf strip and sky strip sit just left and right of each lens centre (32 mm from the middle)
-        const at = (mm) => [...x.getImageData(img.width / 2 + (mm / 0.16) * 2, img.height * 0.46, 1, 1).data];
+        // The brightest dot in a patch about one bee lens wide, since lenses are dark at the rim.
+        const at = (mm) => {
+          const { data } = x.getImageData(img.width / 2 + (mm / 0.16) * 2 - 8, img.height * 0.46 - 8, 16, 16);
+          return [0, 1, 2].map((i) => Math.max(...data.filter((_, n) => n % 4 === i)));
+        };
         return { left: [at(-37), at(-27)], right: [at(27), at(37)] };
       }, shot.toString('base64'));
-      const eye = { bee: [[0.113, 0.674, 0.213], [0.037, 0.077, 0.886]], bear: [[0.162, 0.657, 0.181], [0.03, 0.1, 0.87]], deer: [[0.08, 0.677, 0.243], [0.008, 0.183, 0.809]] }[name];
+      const eye = { bee: [[0.113, 0.674, 0.213], [0.037, 0.077, 0.886]], bear: [[0.162, 0.657, 0.181], [0.03, 0.1, 0.87]], deer: [[0.08, 0.677, 0.243], [0.008, 0.183, 0.809]], snake: [[0.168, 0.654, 0.179], [0, 0.368, 0.632]] }[name];
       const want = (hex) => { const c = lin(hex); if (!eye) return c.map(srgb); const [l, s] = eye.map((row) => srgb(dot(row, c))); return [l, l, s]; };
       for (const side of ['left', 'right']) {
         near(seen[side][0], want('#466e28'), `${name} ${side} leaf`);
@@ -134,17 +137,23 @@ async function quest3() {
   await page.locator('[data-view="1"]').click();
   await page.waitForFunction(() => window.device.activeSession);
   assert.deepEqual(await page.evaluate(() => window.asked.map((v) => v.deviceId?.exact)), [undefined, '1', '2'], 'opens the left camera, then the right');
-  const trigger = () => page.evaluate(async () => {
-    const right = window.device.controllers.right;
-    right.updateButtonValue('trigger', 1);
+  await page.waitForFunction(() => window.device.activeSession.frameRate === 120); // starts at the fastest the headset offers
+  const trigger = (hand = 'right') => page.evaluate(async (hand) => {
+    const controller = window.device.controllers[hand];
+    controller.updateButtonValue('trigger', 1);
     await new Promise((r) => setTimeout(r, 150));
-    right.updateButtonValue('trigger', 0);
-  });
-  for (const name of ['bee', 'bear', 'deer', 'human']) {
+    controller.updateButtonValue('trigger', 0);
+  }, hand);
+  for (const name of ['bee', 'bear', 'deer', 'snake', 'human']) {
     if (name !== 'bee') await trigger();
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(name === 'bee' ? 2000 : 700);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/quest-${name}.png` });
   }
+  await trigger('left'); // back one, to the snake, whose colours differ from Your eyes
+  await page.waitForTimeout(500);
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/quest-back.png` });
+  await trigger();
+  await page.waitForTimeout(300);
   if (!scene) {
     // Turn the head 15 degrees left. A picture taken before the turn must stay put in the room,
     // so it slides right in view, then new pictures bring it back to the middle.
@@ -171,6 +180,8 @@ async function quest3() {
     assert.ok(slide.before > 0 && slide.during - slide.before > 40, `late picture stays put in the room: ${JSON.stringify(slide)}`);
     assert.ok(Math.abs(slide.after - slide.before) < 4, `new pictures come back to the middle: ${JSON.stringify(slide)}`);
   }
+  // This computer has no graphics chip, so it can't keep up: soft edges first, then lower rates, never under 72
+  await page.waitForFunction(() => window.device.activeSession.frameRate === 72, null, { timeout: 40000 });
   await page.evaluate(() => window.device.activeSession.end());
   await page.waitForFunction(() => !document.querySelector('.cam'));
   // A headset that doesn't share its front cameras

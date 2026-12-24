@@ -43,11 +43,15 @@ footer details p { margin-top: .6rem; }
 summary { padding: .6rem 0; font-weight: 700; }
 
 @media (min-width: 48rem) {
-  .animals { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .animals { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid var(--line); }
   .animal { grid-template-columns: 1fr; align-content: start; padding: 1.25rem 1rem; border-bottom: 0; }
   .animal:nth-child(even) img { order: 0; }
   .animal img { height: 14rem; object-position: bottom; }
   .how { grid-template-columns: 1fr 1fr; gap: 3rem; }
+}
+@media (min-width: 64rem) {
+  .animals { grid-template-columns: repeat(4, 1fr); }
+  .animal img { height: 12rem; }
 }
 
 /* Phone viewer */
