@@ -26,6 +26,7 @@ const url = `http://localhost:${server.address().port}/`;
 // Four known colours, or SCENE. The left and right cameras differ in the top strip.
 const fakeCameras = ({ scene, labels }) => {
   window.asked = [];
+  window.tracks = [];
   const make = (which, tall = 960) => {
     const [w, h] = innerHeight > innerWidth ? [960, 1280] : [1280, tall]; // phones turn the picture with the screen
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
@@ -38,17 +39,21 @@ const fakeCameras = ({ scene, labels }) => {
         x.fillStyle = which === 1 ? '#000' : '#fff';
         x.fillRect(0, 0, w, 160);
       }
-      setTimeout(paint, 33);
+      if (window.frozen !== true) setTimeout(paint, 33);
     };
     paint();
-    return c.captureStream(30);
+    const stream = c.captureStream(30);
+    window.tracks.push(...stream.getTracks());
+    return stream;
   };
   navigator.mediaDevices.getUserMedia = async ({ video }) => {
     window.asked.push(video);
     if (window.refuse) throw new DOMException('no', 'NotAllowedError');
+    await window.slow;
     return make(Number(video.deviceId?.exact ?? 0), video.height?.ideal);
   };
-  navigator.mediaDevices.enumerateDevices = async () => labels.map((label, i) => ({ kind: 'videoinput', deviceId: String(i), label }));
+  navigator.mediaDevices.enumerateDevices = async () => labels.map((label, i) => ({ kind: 'videoinput', deviceId: String(i), label: window.asked.length ? label : '' }));
+
 };
 
 // Lets a test stop the page's clock, so each step of an opening can be looked at for as long as it takes
@@ -57,6 +62,8 @@ const clock = () => {
   window.stopped = null;
   performance.now = () => window.stopped ?? real();
   window.requestAnimationFrame = (f) => frame((t) => f(window.stopped ?? t));
+  const { requestVideoFrameCallback: onVideo } = HTMLVideoElement.prototype;
+  HTMLVideoElement.prototype.requestVideoFrameCallback = function (f) { return onVideo.call(this, (t, m) => f(t, { ...m, presentationTime: window.stopped ?? m.presentationTime })); };
 };
 
 const srgb = (v) => 255 * v ** (1 / 2.2);
@@ -111,9 +118,16 @@ async function phone() {
   const { page, problems } = await open({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ['camera2 0, facing back']);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-home-wide.png`, fullPage: true });
   await page.evaluate(() => { window.stopped = performance.now(); });
+  // Someone in a hurry taps two animals before the camera is on
+  await page.evaluate(() => { window.slow = new Promise((r) => { window.hurry = r; }); });
+  await page.locator('[data-view="2"]').click();
   await page.locator('[data-view="1"]').click();
+  assert.ok(await page.evaluate(() => { const { top, bottom } = document.getElementById('status').getBoundingClientRect(); return top >= 0 && bottom <= innerHeight && bottom > top; }), 'the camera message is in sight');
+  await page.evaluate(() => window.hurry());
   await page.waitForFunction(() => !document.getElementById('viewer').hidden);
   await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.tracks.filter((t) => t.readyState === 'live').length), 1, 'one camera, however many taps');
+  assert.ok(await page.evaluate(() => document.getElementById('home').inert), 'the page behind the viewer is out of reach');
   const sample = async () => page.evaluate(async (b64) => {
     const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
     const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
@@ -146,6 +160,21 @@ async function phone() {
   }
   await wait(page, 1200);
   if (!scene) near((await sample()).left[0], seenBy('bee', '#466e28'), 'the bee, seen before, goes straight to the live camera');
+  // With no new camera picture and nothing moving, nothing gets drawn
+  const draws = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const { drawArraysInstanced } = WebGL2RenderingContext.prototype, count = { n: 0 };
+    WebGL2RenderingContext.prototype.drawArraysInstanced = function (...a) { count.n++; drawArraysInstanced.apply(this, a); };
+    window.stopped += 6000; // past the name tag
+    await wait(500);
+    const busy = count.n;
+    window.frozen = true;
+    await wait(500);
+    count.n = 0;
+    await wait(500);
+    return { busy, still: count.n };
+  });
+  assert.ok(draws.busy > 0 && draws.still === 0, `drawing without anything new: ${JSON.stringify(draws)}`);
   await page.locator('#menu summary').click();
   await page.locator('#zoom').fill('1.4');
   await page.locator('#gap').fill('60');
@@ -154,7 +183,14 @@ async function phone() {
   await page.locator('#leave').click();
   assert.ok(await page.locator('#viewer').isHidden(), 'Leave closes the viewer');
   assert.equal(await page.locator('.cam').count(), 0, 'Leave turns the camera off');
+  assert.ok(await page.evaluate(() => window.tracks.every((t) => t.readyState === 'ended')), 'and leaves none on');
   assert.deepEqual(await page.evaluate(() => { const { zoom, gap } = JSON.parse(localStorage.tune); return { zoom, gap }; }), { zoom: 1.4, gap: 60 });
+  // Another app takes the camera
+  await page.locator('[data-view="3"]').click();
+  await page.waitForFunction(() => !document.getElementById('viewer').hidden);
+  await page.evaluate(() => window.tracks.at(-1).dispatchEvent(new Event('ended')));
+  assert.ok(await page.locator('#viewer').isHidden());
+  assert.match(await page.locator('#status').textContent(), /turned off/);
   // Saying no to the camera
   await page.evaluate(() => { window.refuse = true; });
   await page.locator('[data-view="2"]').click();
@@ -163,6 +199,9 @@ async function phone() {
   assert.equal(await page.locator('h1').textContent(), 'Mira como un animal');
   const missing = await page.evaluate(() => [...document.querySelectorAll('[data-t]')].filter((e) => !e.textContent || e.textContent === 'undefined').map((e) => e.dataset.t));
   assert.deepEqual(missing, []);
+  // Losing the graphics brings back a fresh page
+  await page.evaluate(() => { window.old = true; document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); });
+  await page.waitForFunction(() => !window.old && document.querySelector('.animal'));
   assert.deepEqual(problems, []);
   console.log('phone: ok');
 }
@@ -215,6 +254,8 @@ async function iphone() {
     near(before[eye], [-0.35, 0, 0.35].map(lens), 'pictures hang in front of each eye', 0.012);
     near([after[eye].at(-2)], [lens(-Math.tan((7 * Math.PI) / 180))], 'and slide left when the phone turns right', 0.015);
   }
+  const menu = await page.locator('#menu').boundingBox();
+  near([menu.x, menu.y + menu.height / 2], [0, 422], 'the menu sits between the two pictures', 2);
   await page.locator('#menu summary').click();
   await page.locator('#leave').click();
   assert.ok(await page.locator('#viewer').isHidden());
@@ -262,6 +303,19 @@ async function quest3() {
     await page.evaluate(() => { window.stopped = performance.now(); });
     for (const [stage, ms] of [['paper', 400], ['sight', 5000], ['live', 4700]]) {
       await wait(page, ms);
+      if (name === 'deer' && stage === 'sight' && !scene) { // the name tag hangs in the room too
+        const middle = async () => { const [left] = await strip(-0.45, -0.35); return across(left, tagsIn(left, seenBy('human', PAPER))[0]); };
+        const before = await middle();
+        await face(12);
+        await wait(page, 0);
+        // 1.08 m wide and 1.5 m away. Turned, its near end looks bigger, so work out both ends.
+        const [a, b] = [-0.54, 0.54].map((x) => { const t = (12 * Math.PI) / 180; return (x * Math.cos(t) + 1.5 * Math.sin(t) + 0.032) / (1.5 * Math.cos(t) - x * Math.sin(t)); });
+        near([before, await middle()], [0.021, (a + b) / 2], 'the name tag, before and after turning', 0.012);
+
+        await face(0);
+        await wait(page, 0);
+      }
+
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/quest-${name}-${stage}.png` });
     }
     if (name === 'bear' && !scene) {

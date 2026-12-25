@@ -32,8 +32,10 @@ header p { grid-column: 1 / -1; max-width: none; font-size: 1.25rem; text-wrap: 
 .animal:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
 .animal:active { background: var(--line); }
 
-#status { min-height: 1.4em; margin-top: 1rem; font-size: 1.25rem; font-weight: 700; }
-.care { padding: .25rem 0 1.5rem; }
+/* Stays in sight at the bottom of the screen, because the button that sets it off can be far above */
+#status { max-width: none; font-size: 1.25rem; font-weight: 700; }
+#status:not(:empty) { position: sticky; bottom: 0; padding: .7rem 1rem calc(.7rem + env(safe-area-inset-bottom)); background: var(--green); color: var(--paper); }
+.care { padding: 1.25rem 0 1.5rem; }
 .how { display: grid; gap: 1.75rem; padding: 1.5rem 0; border-top: 3px double var(--green); }
 ol { margin: 0 0 .75rem; padding-left: 1.3rem; }
 li { padding: .15rem 0; }
@@ -44,6 +46,8 @@ footer details p { margin-top: .6rem; }
 .photos li { break-inside: avoid; }
 summary { padding: .6rem 0; font-weight: 700; }
 
+/* People on a phone need the phone's steps first */
+@media (max-width: 47.99rem) { .how section:last-child { order: -1; } }
 @media (min-width: 48rem) {
   .animals { display: grid; grid-template-columns: repeat(2, 1fr); border-bottom: 1px solid var(--line); }
   .animal { grid-template-columns: 1fr; align-content: start; padding: 1.25rem 1rem; border-bottom: 0; }
@@ -71,4 +75,11 @@ summary { padding: .6rem 0; font-weight: 700; }
 #menu[open] { padding-bottom: 1rem; background: var(--paper); color: var(--ink); }
 #menu label { display: block; padding: .3rem 0; text-align: left; }
 #menu input { display: block; width: min(20rem, 80vw); height: 44px; accent-color: var(--green); }
-.cam { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+/* A phone with its rotation locked: the page is upright but the viewer is sideways. The menu turns with it and
+   sits between the two pictures, on whichever long side is down. */
+@media (orientation: portrait) {
+  #menu { left: 0; top: 50%; bottom: auto; width: max-content; max-height: 100vw; transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(90deg); }
+  .left-up #menu { left: 100%; transform: translate(-50%, -100%) rotate(-90deg); }
+}
+.cam { position: fixed;
+ width: 1px; height: 1px; opacity: 0; pointer-events: none; }

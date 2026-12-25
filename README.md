@@ -36,15 +36,17 @@ npm install
 npm test
 ```
 
-This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors at each step of an opening, that left and right get the right camera, that the camera picture and the hanging pictures are the right size, and that they stay put when the head or the phone turns. It also checks an iPhone with its rotation locked. It can't check a real headset's cameras.
+This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors at each step of an opening, that left and right get the right camera, that the camera picture and the hanging pictures are the right size, and that they stay put when the head or the phone turns. It also checks an iPhone with its rotation locked, tapping two animals in a hurry, and another app taking the camera. It can't check a real headset's cameras.
 
 ## Speed
 
 - The headset is asked for its fastest frame rate, up to 120 a second. When frames run late for two seconds, the app draws the far edges less finely, then steps down one rate at a time, no lower than 72.
 - A phone that can't hold 60 draws fewer pixels. If that doesn't help, it goes back to sharp.
-- To see the numbers, add `?speed` to the address. The name tag then stays up and shows frames a second, and how many new pictures a second each camera sends.
-
+- To see the numbers, add `?speed` to the address. The name tag then stays up, follows your head, and shows frames a second and how many new pictures a second each camera sends.
+- The bee's lenses, and the blur past the camera's edges, are a honeycomb of tiles. Each corner of a tile looks up its color once and the graphics chip fills in the rest. Working that out for every pixel took about twice as long.
+- A phone only draws when the camera has a new picture or something on screen is changing. Drawing the same picture again would just heat it up.
 - During an opening, the camera and pictures are drawn together first and the animal's vision goes on top. Once the pictures are gone that extra step stops.
+- Camera pictures are copied with `texImage2D`. `texSubImage2D` looks cheaper, but Chrome can only keep the copy on the graphics chip with the first one.
 
 The camera sets how fast the world itself updates. The frame rate sets how steady the picture feels when you turn your head.
 
@@ -84,6 +86,8 @@ Left out: ultraviolet (cameras block it), how far around an animal can see, and 
 
 - The page loads nothing from other sites. The `Content-Security-Policy` line in `index.html` blocks it from sending anything out.
 - The camera turns off when the visitor leaves the view.
+- If another app takes the camera, the view closes and the page says so.
+
 
 ## Credits
 

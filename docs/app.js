@@ -37,6 +37,9 @@ const TEXT = {
     noCamera: "The camera didn't turn on. Allow the camera for this page in the browser's site settings, then pick an animal again.",
     noQuestCamera: "This headset isn't sharing its front cameras. It needs to be a Quest 3 or 3S, with Headset cameras allowed for this page in the browser's site settings.",
     noVr: "The headset view didn't start. Update the headset, then pick an animal again.",
+    noView: "This browser can't draw the animal views. Update it, then pick an animal again.",
+    cameraOff: 'The camera turned off. Pick an animal to start again.',
+    back: 'Left hand: back', forward: 'Right hand: next',
   },
   es: {
     title: 'Mira como un animal', lede: 'Elige un animal. Ves fotos de su mundo por diez segundos y luego miras por tus propias cámaras con sus ojos.',
@@ -73,6 +76,9 @@ const TEXT = {
     noCamera: 'La cámara no se encendió. Permite la cámara para esta página en los ajustes del sitio del navegador y vuelve a elegir un animal.',
     noQuestCamera: 'Este visor no comparte sus cámaras frontales. Debe ser un Quest 3 o 3S, con las cámaras del visor permitidas para esta página en los ajustes del sitio del navegador.',
     noVr: 'La vista del visor no empezó. Actualiza el visor y vuelve a elegir un animal.',
+    noView: 'Este navegador no puede mostrar las vistas de los animales. Actualízalo y vuelve a elegir un animal.',
+    cameraOff: 'La cámara se apagó. Elige un animal para empezar de nuevo.',
+    back: 'Mano izquierda: anterior', forward: 'Mano derecha: siguiente',
   },
 };
 
@@ -112,94 +118,103 @@ const say = (key) => { $('status').textContent = key ? TEXT[lang][key] : ''; };
 
 const gl = canvas.getContext('webgl2', { xrCompatible: true, alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
 
-const VERTEX = `#version 300 es
-in vec2 a;
+// What both programs below share
+const COLORS = `
+uniform sampler2D u_tex;
+uniform highp vec2 u_focal, u_lens;
+uniform mediump vec3 u_long, u_short;
+uniform mediump float u_sight; // 0 is our eyes, 1 is the animal's
+
+highp vec2 toUv(highp vec2 p) { return vec2(.5 + p.x * u_focal.x, .5 - p.y * u_focal.y); }
+// Camera color to amount of light, within two steps of pow(c, 2.2) and much cheaper
+mediump vec3 light(mediump vec3 c) { return c * c * (.3 * c + .7); }
+// The animal's two kinds of color cells: one shown as yellow, one as blue
+mediump vec3 animal(mediump vec3 c) { return pow(vec2(dot(u_long, c), dot(u_short, c)), vec2(1. / 2.2)).xxy; }`;
+
+// The camera picture, or anything else flat
+const PICTURE = [`#version 300 es
+layout(location = 0) in vec2 a;
 uniform mat4 u_mvp;
 uniform vec2 u_half, u_offset;
-out vec2 v; // direction from the lens or camera, as x/z and y/z
-void main() { v = a * u_half + u_offset; gl_Position = u_mvp * vec4(a * u_half, -1, 1); }`;
-
-const FRAGMENT = `#version 300 es
-precision highp float;
-in vec2 v;
+out highp vec2 v; // direction from the lens or camera, as x/z and y/z
+void main() { v = a * u_half + u_offset; gl_Position = u_mvp * vec4(a * u_half, -1, 1); }`, `#version 300 es
+precision mediump float;
+in highp vec2 v;
 out vec4 result;
-uniform sampler2D u_tex;
-uniform vec2 u_focal, u_shift, u_lens;
-uniform vec3 u_long, u_short;
-uniform float u_facet, u_blur, u_soft, u_alpha;
-uniform float u_sight; // 0 is our eyes, 1 is the animal's
-uniform float u_fill; // how solid the view is past the edges of the camera picture
-
-vec2 toUv(vec2 p) { return vec2(.5 + p.x * u_focal.x, .5 - p.y * u_focal.y); }
-// 0 within the camera picture, rising to 1 a third of its size past the edge
-float beyond(vec2 uv) { return smoothstep(0., .3, length(max(abs(uv - .5) - .5, 0.))); }
-vec3 linear(vec3 c) { return pow(c, vec3(2.2)); }
-
-// Gaussian blur over the nearest 4 x 4 pixels. Each of the four reads lands between pixels, so the
-// graphics chip mixes them for free. Squaring, then the last bit of the curve once at the end, is
-// close to linear light and much cheaper than four pow()s.
-vec3 squared(vec2 uv) { vec3 c = textureLod(u_tex, uv, 0.).rgb; return c * c; }
-vec3 blurred(vec2 uv, float s) {
-  vec2 size = vec2(textureSize(u_tex, 0)), at = uv * size - .5, f = fract(at);
-  vec4 near = vec4(-1, 0, 1, 2);
-  vec4 x = exp(-.5 * (near - f.x) * (near - f.x) / (s * s)), y = exp(-.5 * (near - f.y) * (near - f.y) / (s * s));
-  vec2 wx = vec2(x.x + x.y, x.z + x.w), wy = vec2(y.x + y.y, y.z + y.w);
-  vec2 px = (floor(at.x) + vec2(-.5, 1.5) + vec2(x.y, x.w) / wx) / size.x;
-  vec2 py = (floor(at.y) + vec2(-.5, 1.5) + vec2(y.y, y.w) / wy) / size.y;
-  wx /= wx.x + wx.y;
-  wy /= wy.x + wy.y;
-  vec3 c = wy.x * (wx.x * squared(vec2(px.x, py.x)) + wx.y * squared(vec2(px.y, py.x)))
-         + wy.y * (wx.x * squared(vec2(px.x, py.y)) + wx.y * squared(vec2(px.y, py.y)));
-  return pow(c, vec3(1.1));
-}
-
-// Middle of the honeycomb tile that p falls in, for tiles 1 apart
-vec2 tile(vec2 p) {
-  const vec2 s = vec2(1, 1.7320508);
-  vec2 a = round(p / s) * s, b = (round(p / s - .5) + .5) * s;
-  return distance(p, a) < distance(p, b) ? a : b;
-}
+uniform highp vec2 u_shift, u_blur;
+uniform float u_soft, u_alpha;
+${COLORS}
+vec3 near(highp vec2 uv, highp vec2 away) { return light(textureLod(u_tex, uv + u_blur * away, 0.).rgb); }
 
 void main() {
-  float r2 = dot(v, v);
-  vec2 p = v * (1. + r2 * (u_lens.x + r2 * u_lens.y)) - u_shift;
-  vec2 uv = toUv(p);
+  highp float r2 = dot(v, v);
+  highp vec2 uv = toUv(v * (1. + r2 * (u_lens.x + r2 * u_lens.y)) - u_shift);
   vec2 edge = clamp((.5 - abs(uv - .5)) / u_soft, 0., 1.);
-  float inside = edge.x * edge.y, alpha = mix(u_fill, 1., inside) * u_alpha;
-  // Past the edges the camera sees nothing, so its nearest colors carry on, blurrier the farther out
-  bool past = u_fill > 0. && inside < 1.;
-  vec4 blur = past ? textureLod(u_tex, uv, 5. + 3. * beyond(uv)) : vec4(0), seen = vec4(0);
-  if (u_sight < 1.) {
-    seen = texture(u_tex, uv);
-    if (past) seen = mix(blur, seen, inside);
-  }
-  if (u_sight > 0. && alpha > 0.) { // nothing to work out where nothing shows
-    float s = radians(u_blur) * u_focal.x * float(textureSize(u_tex, 0).x); // blur in camera pixels
-    float shade = 1.;
-    vec3 c = vec3(0);
-    if (u_facet > 0.) {
-      vec2 a = degrees(atan(p)) / u_facet, lens = tile(a), d = abs(a - lens);
-      // One read per lens: the shrunken copy where a pixel is already as wide as the blur
-      vec2 middle = toUv(tan(radians(clamp(lens * u_facet, -80., 80.))));
-      c = linear(textureLod(u_tex, middle, mix(log2(2. * s), 8., beyond(middle))).rgb);
-      float rim = max(d.x, d.x * .5 + d.y * .8660254); // 0 in the middle of the lens, .5 where it meets the next
-      shade = (1. - 1.1 * rim * rim) * (1. - .75 * smoothstep(.40, .5, rim));
-    } else {
-      if (inside > 0.) c = u_blur > 0. ? blurred(uv, s) : linear(textureLod(u_tex, uv, 0.).rgb);
-      if (past) c = mix(linear(blur.rgb), c, inside);
-    }
-    c = vec3(vec2(dot(u_long, c)), dot(u_short, c)) * shade; // two cells: one shown as yellow, one as blue
-    seen = vec4(mix(seen.rgb, pow(c, vec3(1. / 2.2)), u_sight), 1);
+  float alpha = edge.x * edge.y * u_alpha;
+  vec4 seen = vec4(0);
+  if (u_sight < 1.) seen = texture(u_tex, uv);
+  if (u_sight > 0. && alpha > 0.) {
+    // Four reads around the spot, on a slant so no two share a row or column, blur like a Gaussian
+    vec3 c = u_blur.x > 0.
+      ? .25 * (near(uv, vec2(.4, 1.3565)) + near(uv, vec2(-1.3565, .4)) + near(uv, vec2(-.4, -1.3565)) + near(uv, vec2(1.3565, -.4)))
+      : near(uv, vec2(0));
+    seen = vec4(mix(seen.rgb, animal(c), u_sight), 1);
   }
   result = seen * alpha;
-}`;
+}`];
 
-const at = {};
+// A honeycomb over the whole view. Each corner looks up its color once, so the many pixels in between
+// cost almost nothing. Flat tiles with rims are the bee's lenses. Smooth ones carry the camera's nearest
+// colors past the edges of its picture, blurrier the farther out.
+const HONEYCOMB = [`#version 300 es
+layout(location = 0) in vec2 a;
+uniform mat4 u_mvp;
+uniform vec2 u_offset, u_lod;
+uniform ivec2 u_count;
+uniform float u_size, u_flat, u_fill, u_alpha;
+out vec2 spot;
+out mediump vec4 color;
+${COLORS}
+// The viewer lens's bend from the other program, backwards: from what the eye sees to where it is on the screen
+vec2 unbend(vec2 p) {
+  float far = length(p);
+  if (u_lens.y == 0. || far == 0.) return p;
+  float r = min(far, pow(far / u_lens.y, .2)); // never too short, so each step lands closer
+  for (int i = 0; i < 5; i++) {
+    float r2 = r * r;
+    r -= (r * (1. + r2 * (u_lens.x + r2 * u_lens.y)) - far) / (1. + r2 * (3. * u_lens.x + 5. * r2 * u_lens.y));
+  }
+  return p * r / far;
+}
+void main() {
+  // Counted in whole half-widths, so tiles that share a corner agree on it exactly and no gaps show
+  ivec2 n = ivec2(gl_InstanceID % u_count.x, gl_InstanceID / u_count.x);
+  vec2 middle = vec2(2 * n.x + (n.y & 1) - u_count.x, 3 * (n.y - u_count.y / 2)), unit = vec2(.5, .28867513);
+  gl_Position = u_mvp * vec4(unbend(tan((middle + a) * unit * u_size)) - u_offset, -1, 1);
+  vec2 uv = toUv(tan((middle + a * (1. - u_flat)) * unit * u_size));
+  float beyond = smoothstep(0., .3, length(max(abs(uv - .5) - .5, 0.))); // 1 is a third of the picture past its edge
+  vec3 c = textureLod(u_tex, uv, mix(u_lod.x, u_lod.y, beyond)).rgb;
+  color = vec4(mix(c, animal(light(c)), u_sight), 1) * u_alpha * mix(1., u_fill, beyond);
+  spot = a * unit;
+}`, `#version 300 es
+precision mediump float;
+in highp vec2 spot;
+in vec4 color;
+out vec4 result;
+uniform highp float u_flat;
+void main() {
+  vec2 d = abs(spot);
+  float rim = max(d.x, d.x * .5 + d.y * .8660254); // 0 in the middle of a lens, .5 where it meets the next
+  float shade = (1. - .5 * rim * rim) * (1. - .48 * smoothstep(.4, .5, rim));
+  result = vec4(color.rgb * mix(1., shade, u_flat), color.a);
+}`];
+
+let forPictures, forHoneycomb; // each program, with where its settings go
 let label;
 
-function setUpDrawing() {
+function build([vertex, fragment]) {
   const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -209,15 +224,22 @@ function setUpDrawing() {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     throw new Error(gl.getProgramInfoLog(program) || 'shader');
   }
-  gl.useProgram(program);
+  const at = {};
   for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
     const { name } = gl.getActiveUniform(program, i);
     at[name] = gl.getUniformLocation(program, name);
   }
+  return { program, at };
+}
+
+function setUpDrawing() {
+  forPictures = build(PICTURE);
+  forHoneycomb = build(HONEYCOMB);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const rectangle = [-1, -1, 1, -1, -1, 1, 1, 1], hexagon = [0, 2, -1, 1, 1, 1, -1, -1, 1, -1, 0, -2];
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...rectangle, ...hexagon]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   label = newTexture();
@@ -231,39 +253,71 @@ function newTexture() {
   return tex;
 }
 
-// Shrunken copies take time to make, so a camera picture only gets them when the bee's lenses or the
-// blur past its edges will read them.
+// Shrunken copies take time to make, so a camera picture only gets them when the honeycomb will read them.
+// texImage2D rather than texSubImage2D: it is the one Chrome can do without leaving the graphics chip.
 function fill(tex, source, shrink) {
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, shrink ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   if (shrink) gl.generateMipmap(gl.TEXTURE_2D);
+  tex.size = [source.videoWidth || source.width, source.videoHeight || source.height];
 }
 
-// The bee's lenses start tiny and grow, so visitors see the picture break up into them
-const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-const lensSize = () => (CALM.matches ? 1 : ramp(performance.now() - opened.sight, -150, 850) || 0.01);
 const ramp = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
 
-function draw(tex, look, { mvp, half, focal, offset = [0, 0], shift = [0, 0], lens = [0, 0], soft = 0.03, alpha = 1, sight = 1, fill: past = 0 }) {
-  if (!alpha) return;
-  const grown = look.facet ? lensSize() : 1;
+// Everything both programs need to know
+function use({ program, at }, tex, look, { mvp, focal, offset = [0, 0], lens = [0, 0], alpha = 1, sight = 1 }) {
+  gl.useProgram(program);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.uniformMatrix4fv(at.u_mvp, false, mvp.toFloat32Array());
-  gl.uniform2fv(at.u_half, half);
   gl.uniform2fv(at.u_focal, focal);
   gl.uniform2fv(at.u_offset, offset);
-  gl.uniform2fv(at.u_shift, shift);
   gl.uniform2fv(at.u_lens, lens);
   gl.uniform3fv(at.u_long, look.long ?? [0, 0, 0]);
   gl.uniform3fv(at.u_short, look.short ?? [0, 0, 0]);
-  gl.uniform1f(at.u_facet, (look.facet ?? 0) * grown);
-  gl.uniform1f(at.u_blur, (look.blur ?? 0) * grown);
-  gl.uniform1f(at.u_soft, soft);
   gl.uniform1f(at.u_alpha, alpha);
-  gl.uniform1f(at.u_fill, past);
   gl.uniform1f(at.u_sight, look.long ? sight : 0);
+  // How soft this animal's sight is, in pixels of the picture
+  return (((look.blur ?? 0) * Math.PI) / 180) * focal[0] * tex.size[0];
+}
+
+function drawPicture(tex, look, place) {
+  if (place.alpha === 0) return;
+  const { at } = forPictures, blur = use(forPictures, tex, look, place);
+  const away = Math.sqrt(Math.max(0, blur * blur - 1 / 6)); // reading between pixels already blurs by that 1/6
+  gl.uniform2fv(at.u_blur, tex.size.map((n) => away / n));
+  gl.uniform2fv(at.u_half, place.half);
+  gl.uniform2fv(at.u_shift, place.shift ?? [0, 0]);
+  gl.uniform1f(at.u_soft, place.soft);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+const REACH = (156 * Math.PI) / 180; // how much of the view the honeycomb covers, enough for the corners of a big phone
+
+
+// lenses: 0 for smooth, 1 for the bee's lenses
+function drawHoneycomb(tex, look, place, lenses = 0) {
+  const { at } = forHoneycomb, blur = use(forHoneycomb, tex, look, place);
+  const size = ((look.facet ?? 4) * Math.PI) / 180;
+  const count = [REACH / size, REACH / size / 0.866].map(Math.ceil);
+  const wide = Math.log2(tex.size[0]);
+  gl.uniform2i(at.u_count, ...count);
+  gl.uniform1f(at.u_size, size);
+  gl.uniform1f(at.u_flat, lenses);
+  gl.uniform1f(at.u_fill, place.fill);
+  // The shrunken copies to read: where a pixel is as wide as the blur, and past the edges a few pixels across
+  gl.uniform2f(at.u_lod, look.facet ? Math.log2(2 * blur) : wide - 5.3, wide - 2.3);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 4, 6, count[0] * count[1]);
+}
+
+// What one eye sees. The bee's honeycomb fades in over our own view, then replaces it.
+function drawSight(tex, { sight, lenses }, place) {
+  const look = VIEWS[view], base = { ...place, sight: look.facet ? 0 : sight };
+  if (!look.facet || sight < 1) {
+    if (place.fill) drawHoneycomb(tex, look, base);
+    drawPicture(tex, look, base);
+  }
+  if (look.facet && sight) drawHoneycomb(tex, look, { ...place, alpha: sight }, lenses);
 }
 
 // ---------- Name tag ----------
@@ -273,6 +327,8 @@ const LABEL = [0.36, 0.09]; // half size, as x/z and y/z
 function setView(i) {
   view = i;
   opened = null;
+  pace.since = 0; // judge each animal's speed on its own
+
   drawLabel();
 }
 
@@ -303,7 +359,11 @@ function drawLabel() {
   c.fillStyle = '#2b2a22';
   c.font = '500 46px "Alegreya Sans", sans-serif';
   c.fillText(TEXT[lang][`${id}Line`], 512, 170, 960);
-  if (SHOW_SPEED) { c.textAlign = 'left'; c.fillText(pace.text, 24, 238); }
+  c.font = '500 38px "Alegreya Sans", sans-serif';
+  c.textAlign = 'left';
+  if (SHOW_SPEED || HEADSET) c.fillText(SHOW_SPEED ? pace.text : TEXT[lang].back, 24, 234, 370);
+  c.textAlign = 'right';
+  if (HEADSET) c.fillText(TEXT[lang].forward, 1000, 234, 370);
   fill(label, card, true);
 }
 const step = (by) => setView((view + by + VIEWS.length) % VIEWS.length);
@@ -320,22 +380,22 @@ const LIVE_MS = 8500; // the melt takes 1.5 seconds
 const LEAVE_MS = 12000;
 const CARD = 0.165; // half the width of a picture, as x/z
 const SPOTS = [[-0.35, 0.07], [0, 0.07], [0.35, 0.07]];
+const CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const DISTANCE = 1.5; // metres away the pictures hang, and where the Quest camera picture lines up exactly
 let opened = null; // when the current view started, and where the visitor was looking
 let entering = false; // coming from the page, so there is no camera view to fade from
-const seen = new Set(); // animals whose opening this visitor has watched to the end
+const seen = new Set(); // animals whose opening this visitor has already watched
 
 const photos = {};
 for (const name of VIEWS.flatMap((v) => v.pictures ?? [])) {
   photos[name] = Object.assign(new Image(), { fetchPriority: 'low', src: `img/photos/${name}.webp` });
 }
 const cards = {};
+let cardsMade; // settles once they all are
 
-// Makes every picture with its name under it before the view starts, so changing animals never stutters
+// Makes every picture with its name under it while the visitor is still on the page, so going in is quick
 async function makeCards() {
   await Promise.all(['800 92px Alegreya', '500 46px "Alegreya Sans"', '700 56px "Alegreya Sans"'].map((f) => document.fonts.load(f))).catch(() => {});
-  if (cards.lang === lang) return;
-  cards.lang = lang;
   for (const [name, img] of Object.entries(photos)) {
     await img.decode().catch(() => {});
     if (!img.naturalWidth) continue; // didn't load, so the opening goes without it
@@ -365,11 +425,14 @@ function openingAt(now, facing) {
     entering = false;
   }
   const t = now - opened.at, sight = ramp(now - opened.sight, 0, 1000);
-  if (opened.plain) return { sight, paper: 0, pictures: 0 };
-  if (t > LEAVE_MS + 1000) seen.add(view);
+  // The bee's lenses set in as its sight does, so visitors see the picture break up into them
+  const lenses = CALM.matches ? 1 : ramp(now - opened.sight, 300, 1300);
+  if (opened.plain) return { sight, lenses, paper: 0, pictures: 0 };
+  if (t > LIVE_MS + 1500) seen.add(view);
   const come = opened.entering ? 1 : ramp(t, 0, 300);
   return {
     sight,
+    lenses,
     paper: come * (1 - ramp(t, LIVE_MS, LIVE_MS + 1500)),
     pictures: come * (1 - ramp(t, LEAVE_MS, LEAVE_MS + 1000)),
   };
@@ -387,13 +450,13 @@ function level({ m11, m13, m31, m32, m33, m41, m42, m43 }) {
 
 // The picture for the animal's eyes to look at: the camera's own or, during the opening, the camera
 // with the paper and pictures drawn in. place: where the pictures hang, as the camera sees it.
-function picture(cam, isNew, { paper, pictures }, focal, place) {
+function whatShows(cam, isNew, { paper, pictures }, focal, place) {
   if (!pictures) { dropMix(cam); return cam.tex; }
   // A very wide camera spreads its pixels thin, so its pictures and names need more to stay readable
   const [w, h] = [cam.video.videoWidth, cam.video.videoHeight].map((n) => n * (cam.wide ? 1.5 : 1));
   if (cam.mix?.w !== w) {
     dropMix(cam);
-    cam.mix = { w, tex: newTexture(), frame: gl.createFramebuffer() };
+    cam.mix = { w, tex: Object.assign(newTexture(), { size: [w, h] }), frame: gl.createFramebuffer() };
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, cam.mix.frame);
@@ -408,10 +471,10 @@ function picture(cam, isNew, { paper, pictures }, focal, place) {
   gl.clear(gl.COLOR_BUFFER_BIT);
   // Upside down, the way camera pictures are stored
   const half = focal.map((f) => 0.5 / f);
-  draw(cam.tex, VIEWS[0], { mvp: new DOMMatrix().scale(1 / half[0], -1 / half[1], 0), half, focal, soft: 0.0001, alpha: 1 - paper });
+  if (paper < 1) drawPicture(cam.tex, VIEWS[0], { mvp: new DOMMatrix().scale(1 / half[0], -1 / half[1], 0), half, focal, soft: 0.0001, alpha: 1 - paper });
   const lens = new DOMMatrix([1 / half[0], 0, 0, 0, 0, -1 / half[1], 0, 0, 0, 0, 0, -1, 0, 0, 0, 0]).multiply(place).scale3d(DISTANCE);
   VIEWS[view].pictures.forEach((name, i) => {
-    if (cards[name]) draw(cards[name], VIEWS[0], { mvp: lens.translate(...SPOTS[i]), half: [CARD, CARD], focal: [0.5 / CARD, 0.5 / CARD], soft: 0.001, alpha: pictures });
+    if (cards[name]) drawPicture(cards[name], VIEWS[0], { mvp: lens.translate(...SPOTS[i]), half: [CARD, CARD], focal: [0.5 / CARD, 0.5 / CARD], soft: 0.001, alpha: pictures });
   });
   gl.bindTexture(gl.TEXTURE_2D, cam.mix.tex);
   gl.generateMipmap(gl.TEXTURE_2D);
@@ -443,11 +506,14 @@ function rememberHead(time, matrix) {
 
 // Every camera facing away from the visitor. Their names stay hidden until one has been allowed.
 async function backCameras() {
-  const first = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-  first.getTracks().forEach((t) => t.stop());
-  return (await navigator.mediaDevices.enumerateDevices())
-    .filter((d) => d.kind === 'videoinput' && /back|trasera/i.test(d.label))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  const list = async () => (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+  let all = await list();
+  if (!all.some((d) => d.label)) {
+    const first = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    all = await list();
+    first.getTracks().forEach((t) => t.stop());
+  }
+  return all.filter((d) => /back|trasera/i.test(d.label)).sort((a, b) => a.label.localeCompare(b.label));
 }
 
 async function openCamera(which, height = 960) {
@@ -455,28 +521,34 @@ async function openCamera(which, height = 960) {
     video: { ...which, width: { ideal: 1280 }, height: { ideal: height }, frameRate: { ideal: 60 } },
   });
   const video = Object.assign(document.createElement('video'), { muted: true, playsInline: true, className: 'cam', srcObject: stream });
-  const cam = { video, tex: newTexture(), fresh: true, drawn: 0 };
+  const cam = { video, tex: newTexture(), came: 0, drawn: 0 };
+  cams.push(cam); // straight away, so leaving always turns it off
+  stream.getVideoTracks()[0].onended = () => { stop(); say('cameraOff'); }; // another app took it, or it was switched off
   document.body.append(video); // iPhones only play a video that is on the page
   if (video.requestVideoFrameCallback) {
-    const onFrame = () => { cam.fresh = true; video.requestVideoFrameCallback(onFrame); };
+    const onFrame = (_, { presentationTime }) => { cam.came = presentationTime; video.requestVideoFrameCallback(onFrame); };
     video.requestVideoFrameCallback(onFrame);
   }
   await video.play();
   return cam;
 }
 
-// Copies the newest camera frame to the graphics chip. True if there was a new one.
-function refresh(cam, now, shrink) {
-  const isNew = !('requestVideoFrameCallback' in cam.video) || cam.fresh || now - cam.drawn > 200;
-  if (!cam.video.videoWidth || (!isNew && cam.shrink === shrink)) return false;
-  fill(cam.tex, cam.video, shrink);
-  cam.shrink = shrink;
+// Copies the newest camera frame to the graphics chip, unless the paper hides it. True if there was a new one.
+function refresh(cam, now, shrink, hidden) {
+  if (!cam.video.videoWidth) return false;
+  if (!cam.video.requestVideoFrameCallback || now - cam.drawn > 200) cam.came ||= now;
+  const isNew = cam.came > 0;
+  if (hidden) cam.filled = null;
+  else if (isNew || cam.filled !== shrink) { fill(cam.tex, cam.video, shrink); cam.filled = shrink; }
   if (!isNew) return false;
   pace.pictures++;
-  cam.fresh = false;
+  // The time it came in, not the time it gets drawn: that varies by a frame, which would make the room jitter
+  cam.head = heads.length ? headAt(cam.came - tune.lag) : null;
+  cam.came = 0;
   cam.drawn = now;
   return true;
 }
+
 
 function closeCameras() {
   for (const cam of cams) {
@@ -533,14 +605,18 @@ async function startPhone() {
   await globalThis.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
   heads = [];
   addEventListener('deviceorientation', phoneTurned);
-  say('opening');
   const wide = (await backCameras()).find((d) => /ultra/i.test(d.label));
-  cams = [await openCamera(wide ? { deviceId: { exact: wide.deviceId } } : { facingMode: 'environment' })];
-  cams[0].wide = Boolean(wide);
-  await makeCards();
+  const cam = await openCamera(wide ? { deviceId: { exact: wide.deviceId } } : { facingMode: 'environment' });
+  cam.wide = Boolean(wide);
+  await cardsMade;
+  if (!cams.length) return; // the camera turned off meanwhile
   arrive();
+  $('home').inert = true;
   viewer.hidden = false;
   running = true;
+  drawn = '';
+  detail = 1;
+  slowest = 0;
   pace.since = 0;
   fullScreen();
   keepAwake();
@@ -557,6 +633,7 @@ function phoneTurned({ alpha, beta, gamma }) {
 }
 
 let leftUp = false; // sideways with the phone's left edge up; most people turn it the other way
+let drawn = ''; // everything that shaped the picture on the screen, other than the camera
 
 function phoneFrame(now) {
   if (!running) return;
@@ -568,6 +645,7 @@ function phoneFrame(now) {
   // A phone with its rotation locked keeps the page upright, so then the page gets drawn sideways
   const upright = h > w, head = heads.at(-1)?.matrix;
   if (head && Math.abs(head.m12) > 0.5) leftUp = head.m12 < 0;
+  viewer.classList.toggle('left-up', leftUp);
   const turn = new DOMMatrix().rotate(!upright ? 0 : leftUp ? 90 : -90); // from the viewer to the page
   const waiting = !videoWidth || (!opened && upright && head && Math.abs(head.m12) < Math.abs(head.m22));
   $('turn').hidden = !waiting || !videoWidth;
@@ -578,12 +656,16 @@ function phoneFrame(now) {
   keepPace(now, 60, slowerPhone);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const show = openingAt(now, head?.multiply(turn));
-  const isNew = refresh(cam, now, !show.pictures);
-  if (isNew) cam.head = heads.length ? headAt(now - tune.lag) : null;
+  const tag = labelAlpha();
+  const isNew = refresh(cam, now, !show.pictures, show.paper === 1);
+  // Most cameras are slower than the screen. Drawing the same picture twice only heats up the phone.
+  const moment = [view, W, H, leftUp, tune.gap, tune.zoom, tag, pace.text, ...Object.values(show)].join();
+  if (!isNew && moment === drawn) return;
+  drawn = moment;
   const focal = [videoWidth, videoHeight].map((n) => ((cam.wide ? WIDE_FOCAL : PHONE_FOCAL) * Math.max(videoWidth, videoHeight)) / n);
   // Without motion sensors the pictures just stay in view
   const place = opened.anchor && cam.head ? cam.head.inverse().multiply(opened.anchor) : turn;
-  const tex = picture(cam, isNew, show, focal, place);
+  const tex = whatShows(cam, isNew, show, focal, place);
 
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, W, H);
@@ -598,14 +680,17 @@ function phoneFrame(now) {
     const middle = turn.transformPoint({ x: offset, y: 0 }), side = turn.transformPoint({ x: eye, y: 0 });
     if (upright) gl.viewport(0, side.y > 0 ? H / 2 : 0, W, H / 2);
     else gl.viewport(side.x > 0 ? W / 2 : 0, 0, W / 2, H);
-    draw(tex, VIEWS[view], { mvp, half: onPage, offset: [middle.x, middle.y], lens: CARDBOARD_LENS, focal: focal.map((f) => f / tune.zoom), soft: 0.08, fill: 1, sight: show.sight });
-    draw(label, VIEWS[0], { mvp: mvp.multiply(turn), half, offset: [offset, 0], lens: CARDBOARD_LENS, focal: LABEL_FOCAL, shift: [0, -0.4], soft: 0.001, alpha: labelAlpha() });
+    drawSight(tex, show, { mvp, half: onPage, offset: [middle.x, middle.y], lens: CARDBOARD_LENS, focal: focal.map((f) => f / tune.zoom), soft: 0.08, fill: 1 });
+    drawPicture(label, VIEWS[0], { mvp: mvp.multiply(turn), half, offset: [offset, 0], lens: CARDBOARD_LENS, focal: LABEL_FOCAL, shift: [0, -0.4], soft: 0.001, alpha: tag });
   }
 }
 
 function fullScreen() {
   // Fails without a fresh tap, so every tap in the viewer tries again. iPhones don't offer it.
-  viewer.requestFullscreen?.().then(() => screen.orientation.lock('landscape')).catch(() => {});
+  viewer.requestFullscreen?.()
+    .then(() => (running ? screen.orientation.lock('landscape') : document.exitFullscreen())) // left while it was opening
+    .catch(() => {});
+
 }
 async function keepAwake() { awake = await navigator.wakeLock?.request('screen').catch(() => null); }
 
@@ -621,12 +706,12 @@ let bestRate = Infinity; // the fastest rate this headset has managed since the 
 async function startHeadset() {
   if (!(await navigator.xr?.isSessionSupported('immersive-ar'))) throw new Error('noVr');
   if (!cams.length) {
-    say('opening');
     const front = (await backCameras()).slice(0, 2); // "camera 1, facing back" is the left one
     if (!front.length) throw new Error('noQuestCamera');
     // The square picture sees higher and lower. Headsets that don't have it give the wide one.
-    for (const d of front) cams.push(await openCamera({ deviceId: { exact: d.deviceId } }, 1280));
+    for (const d of front) await openCamera({ deviceId: { exact: d.deviceId } }, 1280);
   }
+  await cardsMade; // before going in, so nobody waits in the dark
   try {
     session = await navigator.xr.requestSession('immersive-ar');
   } catch (e) {
@@ -644,7 +729,7 @@ async function startHeadset() {
   pace.since = 0;
   space = await session.requestReferenceSpace('local');
   heads = [];
-  await makeCards();
+  if (!session) return say(''); // left again already
   arrive();
   session.requestAnimationFrame(headsetFrame);
 }
@@ -674,19 +759,18 @@ function headsetFrame(now, frame) {
 
   const show = openingAt(now, head);
   cams.forEach((cam, right) => {
-    const isNew = refresh(cam, now, view > 0 && !show.pictures);
+    const isNew = refresh(cam, now, view > 0 && !show.pictures, show.paper === 1);
     if (!cam.drawn) return;
-    if (isNew) cam.head = headAt(now - tune.lag);
     const { videoWidth, videoHeight } = cam.video;
     cam.focal = [QUEST_FOCAL / tune.size, ((QUEST_FOCAL / tune.size) * videoWidth) / videoHeight];
     cam.at = cam.head.translate(right ? LENS.x : -LENS.x, LENS.y, LENS.z).rotate(tune.tilt, tune.turn, 0);
     // Before the headset's own picture is started, because going back to it would lose the soft edges
-    cam.shown = picture(cam, isNew, show, cam.focal, cam.at.inverse().multiply(opened.anchor));
+    cam.shown = whatShows(cam, isNew, show, cam.focal, cam.at.inverse().multiply(opened.anchor));
   });
 
   const layer = frame.session.renderState.baseLayer;
   gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
-  gl.clearColor(0, 0, 0, view === 0 ? 0 : EDGES);
+  gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   for (const eye of pose.views) {
     const { x, y, width, height } = layer.getViewport(eye);
@@ -694,22 +778,22 @@ function headsetFrame(now, frame) {
     const camera = new DOMMatrix(Array.from(eye.projectionMatrix)).multiply(new DOMMatrix(Array.from(eye.transform.inverse.matrix)));
     const cam = cams[eye.eye === 'right' && cams[1] ? 1 : 0];
     if (cam.drawn) {
-      draw(cam.shown, VIEWS[view], {
-        mvp: camera.multiply(cam.at).scale3d(DISTANCE), focal: cam.focal, sight: show.sight,
-        // An animal's sight reaches the edges of the view. Your eyes leaves the room showing, for lining up.
-        ...(view ? { half: [3, 3], soft: 0.08, fill: EDGES } : { half: cam.focal.map((f) => 0.5 / f) }),
+      drawSight(cam.shown, show, {
+        mvp: camera.multiply(cam.at).scale3d(DISTANCE), half: cam.focal.map((f) => 0.5 / f), focal: cam.focal, soft: 0.08,
+        fill: view ? EDGES : 0, // an animal's sight reaches the edges of the view. Your eyes leaves the room showing, for lining up
       });
     }
-    draw(label, VIEWS[0], {
-      mvp: camera.multiply(head).translate(0, -0.6, 0).scale3d(DISTANCE),
+    // The name hangs in the room below the pictures. Text stuck to the head is tiring to read.
+    drawPicture(label, VIEWS[0], {
+      mvp: camera.multiply(SHOW_SPEED ? head : opened.anchor).translate(0, -0.6, 0).scale3d(DISTANCE),
       half: LABEL, focal: LABEL_FOCAL, soft: 0.001, alpha: labelAlpha(),
     });
   }
 }
 
 // Lining the picture up with the room. Only in Your eyes, so visitors don't knock it out by accident.
-function readSticks({ inputSources }) {
-  const push = (n) => (Math.abs(n) > 0.15 ? n / 72 : 0); // per frame at 72 a second
+function readSticks({ inputSources, frameRate = 72 }) {
+  const push = (n) => (Math.abs(n) > 0.15 ? n / frameRate : 0);
   for (const { gamepad, handedness } of inputSources) {
     if (!gamepad || gamepad.axes.length < 4) continue;
     const x = push(gamepad.axes[2]), y = push(gamepad.axes[3]);
@@ -726,10 +810,14 @@ function readSticks({ inputSources }) {
 
 // ---------- Page ----------
 
+let starting = false;
 async function start(i) {
+  view = i;
+  if (starting) return; // tapped again before the camera was on
+  starting = true;
   try {
-    if (!gl) throw new Error('noVr');
-    view = i;
+    if (!forHoneycomb) throw new Error('noView');
+    if (!cams.length) say('opening');
     await (HEADSET ? startHeadset() : startPhone());
     if (running || session) say('');
   } catch (e) {
@@ -737,6 +825,7 @@ async function start(i) {
     stop();
     say(TEXT[lang][e.message] ? e.message : 'noCamera');
   }
+  starting = false;
 }
 
 function stop() {
@@ -748,6 +837,7 @@ function stop() {
   removeEventListener('deviceorientation', phoneTurned);
   closeCameras();
   save('tune', tune);
+  $('home').inert = false;
   viewer.hidden = true;
   $('menu').open = false;
   if (document.fullscreenElement) document.exitFullscreen();
@@ -764,9 +854,10 @@ function setLanguage(to) {
   $('lang').textContent = lang === 'en' ? 'Español' : 'English';
   $('lang').lang = lang === 'en' ? 'es' : 'en';
   say('');
+  if (forHoneycomb) cardsMade = makeCards();
 }
 
-if (gl) setUpDrawing();
+try { setUpDrawing(); } catch (e) { console.warn(e); } // picking an animal says so
 setLanguage(lang);
 $('lang').onclick = () => setLanguage(lang === 'en' ? 'es' : 'en');
 for (const b of document.querySelectorAll('.animal')) b.onclick = () => start(Number(b.dataset.view));
@@ -782,4 +873,11 @@ for (const id of ['gap', 'zoom']) {
 $('leave').onclick = stop;
 document.addEventListener('fullscreenchange', () => { if (running && !document.fullscreenElement) stop(); });
 document.addEventListener('keydown', (e) => { if (running && e.key === 'Escape') stop(); });
-document.addEventListener('visibilitychange', () => { if (running && !document.hidden) { pace.since = 0; keepAwake(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  for (const cam of cams) cam.video.play().catch(() => {}); // phones pause it while the page is away
+  if (running) { pace.since = 0; keepAwake(); }
+});
+// Phones can take the graphics away from a page in the background. A fresh page is the way back.
+canvas.addEventListener('webglcontextlost', () => location.reload());
+
