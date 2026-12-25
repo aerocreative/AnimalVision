@@ -6,7 +6,7 @@
 <!-- connect-src 'none': the page has no way to send the camera picture anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>See like an animal</title>
-<meta name="description" content="Look around as a honey bee, a black bear, a mule deer or a garter snake, on a Meta Quest 3 or a phone in a Cardboard-style viewer.">
+<meta name="description" content="Look around as a honey bee, a black bear, a mule deer or a garter snake, on a Meta Quest 3 or a phone.">
 <meta name="theme-color" content="#efe6d2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
   <header>
     <h1 data-t="title">See like an animal</h1>
     <button id="lang" type="button" lang="es">Español</button>
-    <p data-t="lede">Pick an animal, then look around through its eyes.</p>
+    <p data-t="lede">Pick an animal. You start with pictures from its world, then look around yours through its eyes.</p>
   </header>
 
   <main>
@@ -57,13 +57,14 @@
         <p data-t="questFix">Picture out of line with the room? Change to Your eyes. The right stick moves it and the left stick resizes it. If it trails when you turn your head, push the left stick sideways. Click a stick to start over.</p>
       </section>
       <section>
-        <h2 data-t="phoneHead">On a phone in a viewer</h2>
+        <h2 data-t="phoneHead">On an iPhone or Android phone</h2>
         <ol>
-          <li data-t="phone1">Use a viewer with a hole for the phone's camera.</li>
-          <li data-t="phone2">Pick an animal, allow the camera and turn the phone sideways.</li>
-          <li data-t="phone3">Tap the screen, or press the viewer's button, to change animals.</li>
+          <li data-t="phone1">Pick an animal and allow the camera. If the phone asks about motion, allow that too, so the pictures stay put when you turn.</li>
+          <li data-t="phone2">Hold the phone up and look around.</li>
+          <li data-t="phone3">Have a viewer with a hole for the camera? Turn the phone sideways to get a picture for each eye, then slide it in.</li>
+          <li data-t="phone4">Tap the screen, or press the viewer's button, for the next animal.</li>
         </ol>
-        <p data-t="phoneFix">Seeing double? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.</p>
+        <p data-t="phoneFix">Still one picture when you turn it sideways? Turn off the phone's rotation lock. Seeing double in the viewer? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.</p>
       </section>
     </div>
   </main>
@@ -88,8 +89,26 @@
         <a href="https://link.springer.com/doi/10.1007/s003590050096">Sillman 1997</a>,
         <a href="https://link.springer.com/doi/10.1007/s00359-007-0240-z">Baker 2007</a>,
         <a href="https://pubs.usgs.gov/publication/70026477">Mullin 2004</a>,
-        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2855400">Gracheva 2010</a>.
-        <span data-t="photos">Photos: USGS Bee Lab, Ken Thomas, US Fish and Wildlife Service. Snake by Kristof Zyskowski and Yulia Bereshpolova, CC BY 2.0, background removed.</span></p>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2855400">Gracheva 2010</a>.</p>
+      <p data-t="photos">Photos, with their backgrounds removed:</p>
+      <ul class="photos">
+        <li><span data-t="columbine">Blue columbine</span>: <a href="https://commons.wikimedia.org/wiki/File:Colorado_blue_columbine,_Aquilegia_coerulea_var._coerulea,_with_a_morning_visitor_%2823193233013%29.jpg">Jim Morefield</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><span data-t="susan">Black-eyed Susan</span>: <a href="https://commons.wikimedia.org/wiki/File:Bunga_Rudbeckia_hirta.jpg">Antya Anantari</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><span data-t="gilia">Scarlet gilia</span>: <a href="https://commons.wikimedia.org/wiki/File:Ipomopsis_aggregata_5908.JPG">Walter Siegmund</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+        <li><span data-t="bitterbrush">Bitterbrush</span>: <a href="https://commons.wikimedia.org/wiki/File:Purshia_tridentata_%285069623644%29.jpg">Matt Lavin</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
+        <li><span data-t="snake">Garter snake</span>: <a href="https://commons.wikimedia.org/wiki/File:Colubridae-_Thamnophis_elegans_vagrans_%28Western_Terrestrial_Garter_Snake%29_-_36603928161.jpg">Kristof Zyskowski and Yulia Bereshpolova</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li><span data-t="frog">Chorus frog</span>: <a href="https://commons.wikimedia.org/wiki/File:Pseudacris_maculata,_Seitenansicht.jpg">Peter Paplanus</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li><span data-t="worm">Earthworm</span>: <a href="https://commons.wikimedia.org/wiki/File:Earthworm_01.jpg">Rob Hille</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
+        <li><span data-t="magpie">Magpie</span>: <a href="https://commons.wikimedia.org/wiki/File:Black-Billed_Magpie,_or_American_Magpie.JPG">Kevin Kiefuik</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li><span data-t="bee">Honey bee</span>: USGS Bee Lab</li>
+        <li><span data-t="bear">Black bear</span>: Ken Thomas</li>
+        <li><span data-t="deer">Mule deer</span>: US Fish and Wildlife Service</li>
+        <li><span data-t="coyote">Coyote</span>: US Fish and Wildlife Service</li>
+        <li><span data-t="chokecherries">Chokecherries</span>: National Park Service</li>
+        <li><span data-t="acorns">Acorns</span>: National Park Service</li>
+        <li><span data-t="lion">Mountain lion</span>: National Park Service</li>
+        <li><span data-t="trash">Trash can</span>: AllenS</li>
+      </ul>
     </details>
   </footer>
 </div>
@@ -97,11 +116,10 @@
 <div id="viewer" hidden>
   <canvas></canvas>
   <button id="next" type="button" data-label="next" aria-label="Next animal"></button>
-  <p id="turn" data-t="turn">Turn the phone sideways.</p>
   <details id="menu">
     <summary data-t="menu">Menu</summary>
-    <label><span data-t="gap">Space between pictures</span> <input id="gap" type="range" min="50" max="76" step="0.5"></label>
-    <label><span data-t="zoom">Picture size</span> <input id="zoom" type="range" min="0.6" max="1.8" step="0.05"></label>
+    <label class="wide"><span data-t="gap">Space between pictures</span> <input id="gap" type="range" min="50" max="76" step="0.5"></label>
+    <label class="wide"><span data-t="zoom">Picture size</span> <input id="zoom" type="range" min="0.6" max="1.8" step="0.05"></label>
     <button id="leave" type="button" data-t="leave">Leave</button>
   </details>
 </div>

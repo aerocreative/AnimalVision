@@ -3,7 +3,9 @@
 Look around as a honey bee, a black bear, a mule deer or a garter snake. One web page runs both versions:
 
 - **Quest 3 or 3S:** each eye sees through its own headset camera.
-- **Phone in a Cardboard-style viewer:** the back camera, split into a left and a right picture.
+- **iPhone or Android phone:** held upright, the back camera fills the screen. Turned sideways, it splits into a left and a right picture for a Cardboard-style viewer.
+
+Each animal opens on paper with its three pictures from the poster. They show in our colors first, then the way the animal sees them. After about three seconds the paper melts into the live camera, and the pictures hang in the room for a few seconds more.
 
 It goes with the Animal POV Goggles poster, in English and Spanish.
 
@@ -23,7 +25,7 @@ To try that copy on a Quest or an Android phone without putting it online:
 2. Run `adb reverse tcp:8080 tcp:8080`.
 3. Open http://localhost:8080 in the headset's or phone's browser.
 
-An iPhone can't do this. It needs the page on an `https://` address.
+An iPhone can't do this. It needs the page on an `https://` address, which GitHub Pages gives you: in the repository's Settings, open Pages, choose Deploy from a branch, then `main` and `/docs`. The page is then at https://aerocreative.github.io/AnimalVision/.
 
 ## Test it
 
@@ -32,13 +34,15 @@ npm install
 npm test
 ```
 
-This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors in each eye, that left and right get the right camera, and that a late picture stays put when the head turns. It can't check a real headset's cameras.
+This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors at each step of an opening, that left and right get the right camera, that the camera picture and the hanging pictures are the right size, and that they stay put when the head or the phone turns. It can't check a real headset's cameras.
 
 ## Speed
 
 - The headset is asked for its fastest frame rate, up to 120 a second. When frames run late for two seconds, the app softens the far edges, then steps down one rate at a time, no lower than 72.
 - A phone that can't hold 60 draws fewer pixels. If that doesn't help, it goes back to sharp.
 - To see the numbers, add `?speed` to the address. The name tag then stays up and shows frames a second, and how many new pictures a second each camera sends.
+
+- During an opening, the camera and pictures are drawn together first and the animal's vision goes on top. Once the pictures are gone that extra step stops.
 
 The camera sets how fast the world itself updates. The frame rate sets how steady the picture feels when you turn your head.
 
@@ -81,4 +85,18 @@ Left out: ultraviolet (cameras block it), how far around an animal can see, and 
 
 ## Credits
 
-Photos: USGS Bee Inventory and Monitoring Lab, Ken Thomas, US Fish and Wildlife Service, and [Kristof Zyskowski and Yulia Bereshpolova](https://commons.wikimedia.org/wiki/File:Colubridae-_Thamnophis_elegans_vagrans_(Western_Terrestrial_Garter_Snake)_-_36603928161.jpg) (garter snake, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)), via Wikimedia Commons, backgrounds removed. Type: Alegreya and Alegreya Sans, SIL Open Font License.
+Photos from Wikimedia Commons, backgrounds removed, colors unchanged:
+
+- Blue columbine: [Jim Morefield](https://commons.wikimedia.org/wiki/File:Colorado_blue_columbine,_Aquilegia_coerulea_var._coerulea,_with_a_morning_visitor_%2823193233013%29.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
+- Black-eyed Susan: [Antya Anantari](https://commons.wikimedia.org/wiki/File:Bunga_Rudbeckia_hirta.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Scarlet gilia: [Walter Siegmund](https://commons.wikimedia.org/wiki/File:Ipomopsis_aggregata_5908.JPG), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Bitterbrush: [Matt Lavin](https://commons.wikimedia.org/wiki/File:Purshia_tridentata_%285069623644%29.jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)
+- Garter snake: [Kristof Zyskowski and Yulia Bereshpolova](https://commons.wikimedia.org/wiki/File:Colubridae-_Thamnophis_elegans_vagrans_%28Western_Terrestrial_Garter_Snake%29_-_36603928161.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Chorus frog: [Peter Paplanus](https://commons.wikimedia.org/wiki/File:Pseudacris_maculata,_Seitenansicht.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)
+- Earthworm: [Rob Hille](https://commons.wikimedia.org/wiki/File:Earthworm_01.jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+- Magpie: [Kevin Kiefuik](https://commons.wikimedia.org/wiki/File:Black-Billed_Magpie,_or_American_Magpie.JPG), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Public domain: Honey bee, USGS Bee Lab; Black bear, Ken Thomas; Mule deer, US Fish and Wildlife Service; Coyote, US Fish and Wildlife Service; Chokecherries, National Park Service; Acorns, National Park Service; Mountain lion, National Park Service; Trash can, AllenS.
+
+The cut-out versions of the CC BY-SA photos are shared under the same licenses.
+
+Type: Alegreya and Alegreya Sans, SIL Open Font License.

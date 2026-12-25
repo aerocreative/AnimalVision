@@ -18,7 +18,7 @@ button, summary, a, input { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 
 header { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; align-items: center; padding-bottom: .9rem; border-bottom: 3px double var(--green); }
-header p { grid-column: 1 / -1; font-size: 1.25rem; }
+header p { grid-column: 1 / -1; max-width: none; font-size: 1.25rem; text-wrap: balance; }
 #lang, #leave { min-height: 44px; padding: 0 1rem; border: 2px solid var(--green); border-radius: 4px; background: none; color: var(--green); font: 700 1.05rem "Alegreya Sans", sans-serif; }
 #lang:hover, #leave:hover { background: var(--green); color: var(--paper); }
 #lang:active, #leave:active { background: var(--ink); color: var(--paper); }
@@ -40,6 +40,8 @@ li { padding: .15rem 0; }
 footer { padding-top: 1rem; border-top: 1px solid var(--line); }
 footer details { margin-top: .5rem; }
 footer details p { margin-top: .6rem; }
+.photos { columns: 18rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+.photos li { break-inside: avoid; }
 summary { padding: .6rem 0; font-weight: 700; }
 
 @media (min-width: 48rem) {
@@ -59,12 +61,14 @@ summary { padding: .6rem 0; font-weight: 700; }
 #viewer canvas { display: block; width: 100%; height: 100%; }
 #next { position: absolute; inset: 0; width: 100%; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 #next:focus-visible { outline-offset: -6px; outline-color: var(--paper); }
-#turn { position: absolute; inset: 0; display: none; place-content: center; max-width: none; padding: 2rem; background: var(--paper); text-align: center; font-size: 1.6rem; pointer-events: none; }
-@media (orientation: portrait) { #turn { display: grid; } }
-#menu { position: absolute; left: 50%; bottom: env(safe-area-inset-bottom); transform: translateX(-50%); max-height: 100%; overflow: auto; padding: 0 1rem; border-radius: 4px 4px 0 0; color: #cfc6b2; text-align: center; }
-#menu summary { min-height: 44px; padding: .6rem; color: inherit; list-style: none; }
+#menu { position: absolute; left: 50%; bottom: env(safe-area-inset-bottom); transform: translateX(-50%); max-height: 100%; overflow: auto; padding: 0 1rem; border-radius: 4px 4px 0 0; text-align: center; }
+#menu summary { min-height: 44px; padding: .6rem; list-style: none; }
+#menu:not([open]) { padding: 0; background: rgb(0 0 0 / .6); }
+#menu:not([open]) summary { padding: .6rem 1.2rem; color: var(--paper); }
+#menu[open] summary { color: inherit; }
 #menu summary::-webkit-details-marker { display: none; }
 #menu[open] { padding-bottom: 1rem; background: var(--paper); color: var(--ink); }
 #menu label { display: block; padding: .3rem 0; text-align: left; }
+@media (orientation: portrait) { #menu .wide { display: none; } } /* only the viewer needs lining up */
 #menu input { display: block; width: min(20rem, 80vw); height: 44px; accent-color: var(--green); }
 .cam { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

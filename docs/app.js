@@ -3,7 +3,7 @@
 
 const TEXT = {
   en: {
-    title: 'See like an animal', lede: 'Pick an animal, then look around through its eyes.',
+    title: 'See like an animal', lede: 'Pick an animal. You start with pictures from its world, then look around yours through its eyes.',
     human: 'Your eyes', humanLine: 'The camera picture, unchanged.',
     bee: 'Honey bee', beeLine: 'Looks through thousands of tiny lenses. Red looks dark.',
     bear: 'Black bear', bearLine: 'Sees blues and greens. Its nose does the rest.',
@@ -15,19 +15,22 @@ const TEXT = {
     quest2: 'Pick an animal and allow the cameras.',
     quest3: 'Pull the right trigger, or pinch, for the next animal. Your left hand goes back one.',
     questFix: 'Picture out of line with the room? Change to Your eyes. The right stick moves it and the left stick resizes it. If it trails when you turn your head, push the left stick sideways. Click a stick to start over.',
-    phoneHead: 'On a phone in a viewer',
-    phone1: "Use a viewer with a hole for the phone's camera.",
-    phone2: 'Pick an animal, allow the camera and turn the phone sideways.',
-    phone3: "Tap the screen, or press the viewer's button, to change animals.",
-    phoneFix: 'Seeing double? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.',
+    phoneHead: 'On an iPhone or Android phone',
+    phone1: 'Pick an animal and allow the camera. If the phone asks about motion, allow that too, so the pictures stay put when you turn.',
+    phone2: 'Hold the phone up and look around.',
+    phone3: "Have a viewer with a hole for the camera? Turn the phone sideways to get a picture for each eye, then slide it in.",
+    phone4: "Tap the screen, or press the viewer's button, for the next animal.",
+    phoneFix: "Still one picture when you turn it sideways? Turn off the phone's rotation lock. Seeing double in the viewer? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.",
     private: "The camera picture stays on your device. It isn't saved or sent anywhere.",
     factsHead: 'How close is this to the real thing?',
     factBee: "Honey bee: each eye has about 5,400 lenses, and each tile here covers about as much as one of them. The dark rims are only there to show you the lenses. Bees also see ultraviolet, but cameras can't pick it up, so it's missing here.",
     factBear: "Black bear: two kinds of color cells, where we have three. Exact numbers for black bears weren't available, so the colors use the polar bear's.",
     factDeer: 'Mule deer: the numbers come from white-tailed deer, a close relative. Deer see much less fine detail than we do, about what these cameras pick up.',
     factSnake: "Garter snake: the western terrestrial garter snake lives just north of Nederland, at Caribou Ranch. The colors come from the common garter snake and the sharpness from a water snake, both close relatives. Its ultraviolet is missing here too. Garter snakes can't sense heat the way rattlesnakes do.",
-    sources: 'Sources:', photos: 'Photos: USGS Bee Lab, Ken Thomas, US Fish and Wildlife Service. Snake by Kristof Zyskowski and Yulia Bereshpolova, CC BY 2.0, background removed.',
-    turn: 'Turn the phone sideways.', menu: 'Menu', gap: 'Space between pictures', zoom: 'Picture size', leave: 'Leave', next: 'Next animal',
+    sources: 'Sources:', photos: 'Photos, with their backgrounds removed:',
+    columbine: 'Blue columbine', susan: 'Black-eyed Susan', gilia: 'Scarlet gilia', chokecherries: 'Chokecherries', acorns: 'Acorns', trash: 'Trash can',
+    lion: 'Mountain lion', coyote: 'Coyote', bitterbrush: 'Bitterbrush', frog: 'Chorus frog', worm: 'Earthworm', magpie: 'Magpie',
+    menu: 'Menu', gap: 'Space between pictures', zoom: 'Picture size', leave: 'Leave', next: 'Next animal',
     opening: 'Turning on the camera. Allow it if you are asked.',
     again: 'The cameras are on. Pick an animal to go in.',
     noCamera: "The camera didn't turn on. Allow the camera for this page in the browser's site settings, then pick an animal again.",
@@ -35,7 +38,7 @@ const TEXT = {
     noVr: "The headset view didn't start. Update the headset, then pick an animal again.",
   },
   es: {
-    title: 'Mira como un animal', lede: 'Elige un animal y mira a tu alrededor con sus ojos.',
+    title: 'Mira como un animal', lede: 'Elige un animal. Primero ves fotos de su mundo y luego miras el tuyo con sus ojos.',
     human: 'Tus ojos', humanLine: 'La imagen de la cámara, sin cambios.',
     bee: 'Abeja melífera', beeLine: 'Mira por miles de lentes diminutos. El rojo se ve oscuro.',
     bear: 'Oso negro', bearLine: 'Ve azules y verdes. Su nariz hace el resto.',
@@ -47,19 +50,22 @@ const TEXT = {
     quest2: 'Elige un animal y permite el uso de las cámaras.',
     quest3: 'Aprieta el gatillo derecho, o junta los dedos, para ver el siguiente animal. La mano izquierda regresa al anterior.',
     questFix: '¿La imagen no coincide con el cuarto? Cambia a Tus ojos. La palanca derecha la mueve y la izquierda cambia el tamaño. Si se atrasa cuando giras la cabeza, mueve la palanca izquierda a los lados. Presiona una palanca para empezar de nuevo.',
-    phoneHead: 'En un teléfono con visor',
-    phone1: 'Usa un visor con un hueco para la cámara del teléfono.',
-    phone2: 'Elige un animal, permite el uso de la cámara y pon el teléfono de lado.',
-    phone3: 'Toca la pantalla, o presiona el botón del visor, para cambiar de animal.',
-    phoneFix: '¿Ves doble? Abre Menú y acerca o separa las dos imágenes. En un iPhone, Compartir y luego Agregar a inicio te da la pantalla completa.',
+    phoneHead: 'En un iPhone o teléfono Android',
+    phone1: 'Elige un animal y permite el uso de la cámara. Si el teléfono pregunta por el movimiento, permítelo también, para que las fotos no se muevan de su lugar cuando giras.',
+    phone2: 'Levanta el teléfono y mira a tu alrededor.',
+    phone3: '¿Tienes un visor con un hueco para la cámara? Pon el teléfono de lado para ver una imagen por ojo y mételo en el visor.',
+    phone4: 'Toca la pantalla, o presiona el botón del visor, para ver el siguiente animal.',
+    phoneFix: '¿Sigue una sola imagen al ponerlo de lado? Quita el bloqueo de rotación del teléfono. ¿Ves doble en el visor? Abre Menú y acerca o separa las dos imágenes. En un iPhone, Compartir y luego Agregar a inicio te da la pantalla completa.',
     private: 'La imagen de la cámara se queda en tu dispositivo. No se guarda ni se envía.',
     factsHead: '¿Qué tanto se parece a la realidad?',
     factBee: 'Abeja melífera: cada ojo tiene unos 5,400 lentes, y cada mosaico de aquí cubre más o menos lo que ve uno de ellos. Los bordes oscuros solo están para mostrarte los lentes. Las abejas también ven el ultravioleta, pero las cámaras no lo captan, así que falta aquí.',
     factBear: 'Oso negro: dos tipos de células para el color; nosotros tenemos tres. No había números exactos para el oso negro, así que los colores usan los del oso polar.',
     factDeer: 'Venado bura: los números vienen del venado cola blanca, un pariente cercano. Los venados ven mucho menos detalle que nosotros, más o menos lo que captan estas cámaras.',
     factSnake: 'Culebra listonada: la culebra listonada elegante vive justo al norte de Nederland, en Caribou Ranch. Los colores vienen de la culebra listonada común y la nitidez de una culebra de agua, dos parientes cercanas. Aquí también falta el ultravioleta. Estas culebras no sienten el calor como las víboras de cascabel.',
-    sources: 'Fuentes:', photos: 'Fotos: USGS Bee Lab, Ken Thomas, Servicio de Pesca y Vida Silvestre de EE. UU. Culebra: Kristof Zyskowski y Yulia Bereshpolova, CC BY 2.0, sin fondo.',
-    turn: 'Pon el teléfono de lado.', menu: 'Menú', gap: 'Espacio entre imágenes', zoom: 'Tamaño de la imagen', leave: 'Salir', next: 'Siguiente animal',
+    sources: 'Fuentes:', photos: 'Fotos, sin su fondo original:',
+    columbine: 'Aguileña azul', susan: 'Rudbeckia', gilia: 'Gilia escarlata', chokecherries: 'Capulines', acorns: 'Bellotas', trash: 'Bote de basura',
+    lion: 'Puma', coyote: 'Coyote', bitterbrush: 'Arbusto amargo', frog: 'Rana coro', worm: 'Lombriz de tierra', magpie: 'Urraca',
+    menu: 'Menú', gap: 'Espacio entre imágenes', zoom: 'Tamaño de la imagen', leave: 'Salir', next: 'Siguiente animal',
     opening: 'Encendiendo la cámara. Permítela si te lo pide.',
     again: 'Las cámaras están encendidas. Elige un animal para entrar.',
     noCamera: 'La cámara no se encendió. Permite la cámara para esta página en los ajustes del sitio del navegador y vuelve a elegir un animal.',
@@ -70,13 +76,13 @@ const TEXT = {
 
 // How each animal sees. long/short: how much camera red, green and blue reaches each kind of
 // color cell (worked out in tools/cone_matrix.py). facet: degrees between a bee's lenses.
-// blur: softness in degrees.
+// blur: softness in degrees. pictures: the poster's three, which open the view.
 const VIEWS = [
   { id: 'human' },
-  { id: 'bee', long: [0.113, 0.674, 0.213], short: [0.037, 0.077, 0.886], facet: 1.7, blur: 0.81 },
-  { id: 'bear', long: [0.162, 0.657, 0.181], short: [0.030, 0.100, 0.870] },
-  { id: 'deer', long: [0.080, 0.677, 0.243], short: [0.008, 0.183, 0.809], blur: 0.057 },
-  { id: 'snake', long: [0.168, 0.654, 0.179], short: [0, 0.368, 0.632], blur: 0.070 },
+  { id: 'bee', long: [0.113, 0.674, 0.213], short: [0.037, 0.077, 0.886], facet: 1.7, blur: 0.81, pictures: ['columbine', 'susan', 'gilia'] },
+  { id: 'bear', long: [0.162, 0.657, 0.181], short: [0.030, 0.100, 0.870], pictures: ['chokecherries', 'acorns', 'trash'] },
+  { id: 'deer', long: [0.080, 0.677, 0.243], short: [0.008, 0.183, 0.809], blur: 0.057, pictures: ['lion', 'coyote', 'bitterbrush'] },
+  { id: 'snake', long: [0.168, 0.654, 0.179], short: [0, 0.368, 0.632], blur: 0.070, pictures: ['frog', 'worm', 'magpie'] },
 ];
 
 const HEADSET = /OculusBrowser|Quest/.test(navigator.userAgent);
@@ -94,6 +100,7 @@ let cams = [];
 let running = false;
 let session = null;
 let awake = null;
+let heads = []; // recent head or phone positions, so a late camera picture is matched with where it was taken
 
 function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } }
 function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: tuning just isn't kept */ } }
@@ -117,8 +124,7 @@ out vec4 result;
 uniform sampler2D u_tex;
 uniform vec2 u_focal, u_shift, u_lens;
 uniform vec3 u_long, u_short;
-uniform float u_facet, u_blur, u_soft, u_alpha;
-uniform bool u_human;
+uniform float u_facet, u_blur, u_soft, u_alpha, u_sight; // u_sight: 0 is our eyes, 1 is the animal's
 
 vec2 toUv(vec2 p) { return vec2(.5 + p.x * u_focal.x, .5 - p.y * u_focal.y); }
 vec3 linear(vec3 c) { return pow(c, vec3(2.2)); }
@@ -154,11 +160,12 @@ void main() {
   vec2 uv = toUv(p);
   vec2 edge = clamp((.5 - abs(uv - .5)) / u_soft, 0., 1.);
   float alpha = edge.x * edge.y * u_alpha;
-  vec3 c = vec3(0);
-  if (u_human) c = texture(u_tex, uv).rgb;
-  else if (alpha > 0.) { // nothing to work out beyond the edge of the picture
+  vec4 seen = vec4(0);
+  if (u_sight < 1.) seen = texture(u_tex, uv);
+  if (u_sight > 0. && alpha > 0.) { // nothing to work out beyond the edge of the picture
     float s = radians(u_blur) * u_focal.x * float(textureSize(u_tex, 0).x); // blur in camera pixels
     float shade = 1.;
+    vec3 c;
     if (u_facet > 0.) {
       vec2 a = degrees(atan(p)) / u_facet, lens = tile(a), d = abs(a - lens);
       // One read per lens: the shrunken copy where a pixel is already as wide as the blur
@@ -169,9 +176,9 @@ void main() {
     else if (u_blur > 0.) c = blurred(uv, s);
     else c = linear(textureLod(u_tex, uv, 0.).rgb);
     c = vec3(vec2(dot(u_long, c)), dot(u_short, c)) * shade; // two cells: one shown as yellow, one as blue
-    c = pow(c, vec3(1. / 2.2));
+    seen = vec4(mix(seen.rgb, pow(c, vec3(1. / 2.2)), u_sight), 1);
   }
-  result = vec4(c * alpha, alpha);
+  result = seen * alpha;
 }`;
 
 const at = {};
@@ -200,7 +207,7 @@ function setUpDrawing() {
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'a'), 2, gl.FLOAT, false, 0, 0);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  label = { tex: newTexture(), shown: 0 };
+  label = newTexture();
 }
 
 function newTexture() {
@@ -222,9 +229,10 @@ function fill(tex, source, shrink) {
 
 // The bee's lenses start tiny and grow, so visitors see the picture break up into them
 const CALM = matchMedia('(prefers-reduced-motion: reduce)');
-const lensSize = () => (CALM.matches ? 1 : Math.min(1, 0.15 + (performance.now() - label.shown) / 1000));
+const lensSize = () => (CALM.matches ? 1 : ramp(performance.now() - opened.at, SIGHT_MS - 150, SIGHT_MS + 850) || 0.01);
+const ramp = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
 
-function draw(tex, look, { mvp, half, focal, offset = [0, 0], shift = [0, 0], lens = [0, 0], soft = 0.03, alpha = 1 }) {
+function draw(tex, look, { mvp, half, focal, offset = [0, 0], shift = [0, 0], lens = [0, 0], soft = 0.03, alpha = 1, sight = 1 }) {
   if (!alpha) return;
   const grown = look.facet ? lensSize() : 1;
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -240,22 +248,19 @@ function draw(tex, look, { mvp, half, focal, offset = [0, 0], shift = [0, 0], le
   gl.uniform1f(at.u_blur, (look.blur ?? 0) * grown);
   gl.uniform1f(at.u_soft, soft);
   gl.uniform1f(at.u_alpha, alpha);
-  gl.uniform1i(at.u_human, look.long ? 0 : 1);
+  gl.uniform1f(at.u_sight, look.long ? sight : 0);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
 // ---------- Name tag ----------
 
 const LABEL = [0.36, 0.09]; // half size, as x/z and y/z
-const LABEL_MS = 4500;
+const LABEL_MS = 6000;
 
-async function setView(i) {
+function setView(i) {
   view = i;
-  for (const cam of cams) cam.fresh = true; // the bee needs its picture copied differently
-  await Promise.all([document.fonts.load('800 96px Alegreya'), document.fonts.load('500 46px "Alegreya Sans"')]).catch(() => {});
-  if (view !== i) return; // changed again while the fonts loaded
+  opened = null;
   drawLabel();
-  label.shown = performance.now();
 }
 
 function drawLabel() {
@@ -279,11 +284,135 @@ function drawLabel() {
   c.font = '500 46px "Alegreya Sans", sans-serif';
   c.fillText(TEXT[lang][`${id}Line`], 512, 170, 960);
   if (SHOW_SPEED) { c.textAlign = 'left'; c.fillText(pace.text, 24, 238); }
-  fill(label.tex, card, true);
+  fill(label, card, true);
 }
 const step = (by) => setView((view + by + VIEWS.length) % VIEWS.length);
-const labelAlpha = () => (SHOW_SPEED ? 1 : Math.min(1, Math.max(0, (label.shown + LABEL_MS - performance.now()) / 500)));
+const labelAlpha = () => (SHOW_SPEED ? 1 : Math.min(1, Math.max(0, (opened.at + LABEL_MS - performance.now()) / 500)));
 const LABEL_FOCAL = LABEL.map((h) => 0.5 / h);
+
+// ---------- Opening ----------
+
+// Each animal opens on paper, with its three poster pictures as we see them, then as the animal does.
+// The paper then melts into the live camera, and the pictures hang in the room a while longer.
+const SIGHT_MS = 1500;
+const LIVE_MS = 3200;
+const LEAVE_MS = 10000;
+const CARD = 0.165; // half the width of a picture, as x/z
+const WIDE = [[-0.35, 0.07], [0, 0.07], [0.35, 0.07]];
+const TALL = [[-0.1, 0.39], [0.1, 0.07], [-0.1, -0.25]]; // for a phone held upright
+const DISTANCE = 1.5; // metres away the pictures hang, and where the Quest camera picture lines up exactly
+let opened = null; // when the current view started, and where the visitor was looking
+let entering = false; // coming from the page, so there is no camera view to fade from
+
+const photos = {};
+for (const name of VIEWS.flatMap((v) => v.pictures ?? [])) {
+  photos[name] = Object.assign(new Image(), { fetchPriority: 'low', src: `img/photos/${name}.webp` });
+}
+const cards = {};
+
+// Makes every picture with its name under it before the view starts, so changing animals never stutters
+async function makeCards() {
+  await Promise.all(['800 92px Alegreya', '500 46px "Alegreya Sans"', '700 56px "Alegreya Sans"'].map((f) => document.fonts.load(f))).catch(() => {});
+  if (cards.lang === lang) return;
+  cards.lang = lang;
+  for (const [name, img] of Object.entries(photos)) {
+    await img.decode().catch(() => {});
+    if (!img.naturalWidth) continue; // didn't load, so the opening goes without it
+    const card = Object.assign(document.createElement('canvas'), { width: 512, height: 512 });
+    const c = card.getContext('2d');
+    const size = Math.min(500 / img.naturalWidth, 416 / img.naturalHeight);
+    const w = img.naturalWidth * size, h = img.naturalHeight * size;
+    c.drawImage(img, 256 - w / 2, 420 - h, w, h);
+    c.font = '700 56px "Alegreya Sans", sans-serif';
+    c.textAlign = 'center';
+    const tag = Math.min(500, c.measureText(TEXT[lang][name]).width + 40);
+    c.fillStyle = '#efe6d2';
+    c.fillRect(256 - tag / 2, 432, tag, 74);
+    c.fillStyle = '#3e5a35';
+    c.fillText(TEXT[lang][name], 256, 487, 470);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); // keeps the cut-out edges clean
+    fill(cards[name] ??= newTexture(), card, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+}
+
+// How far along the opening is, each from 0 to 1. Starts the clock on a view's first frame.
+function openingAt(now) {
+  if (!opened) {
+    opened = { at: now, entering, anchor: heads.length ? level(heads.at(-1).matrix) : null };
+    entering = false;
+  }
+  const t = now - opened.at;
+  if (!VIEWS[view].pictures) return { sight: 1, paper: 0, pictures: 0 };
+  const arrive = opened.entering ? 1 : ramp(t, 0, 300);
+  return {
+    sight: ramp(t, SIGHT_MS, SIGHT_MS + 1000),
+    paper: arrive * (1 - ramp(t, LIVE_MS, LIVE_MS + 1500)),
+    pictures: arrive * (1 - ramp(t, LEAVE_MS, LEAVE_MS + 1000)),
+  };
+}
+
+// The same spot and direction, but level, so the pictures don't hang crooked
+function level({ m11, m13, m31, m32, m33, m41, m42, m43 }) {
+  const n = Math.hypot(m11, m13) || 1, x = [m11 / n, m13 / n];
+  const along = m31 * x[0] + m33 * x[1];
+  let z = [m31 - along * x[0], m32, m33 - along * x[1]];
+  const l = Math.hypot(...z) || 1;
+  z = z.map((v) => v / l);
+  return new DOMMatrix([x[0], 0, x[1], 0, z[1] * x[1], z[2] * x[0] - z[0] * x[1], -z[1] * x[0], 0, ...z, 0, m41, m42, m43, 1]);
+}
+
+// The picture for the animal's eyes to look at: the camera's own or, during the opening, the camera
+// with the paper and pictures drawn in. place: where the pictures hang, as the camera sees it.
+function picture(cam, isNew, { paper, pictures }, focal, place, spots) {
+  if (!pictures) { dropMix(cam); return cam.tex; }
+  const { videoWidth: w, videoHeight: h } = cam.video;
+  if (cam.mix?.w !== w) {
+    dropMix(cam);
+    cam.mix = { w, tex: newTexture(), frame: gl.createFramebuffer() };
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, VIEWS[view].facet ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, cam.mix.frame);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cam.mix.tex, 0);
+  }
+  const moment = `${paper} ${pictures}`;
+  if (!isNew && cam.mix.moment === moment) return cam.mix.tex; // nothing has moved
+  cam.mix.moment = moment;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, cam.mix.frame);
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0.937, 0.902, 0.824, 1); // the poster's paper
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  // Upside down, the way camera pictures are stored
+  const half = focal.map((f) => 0.5 / f);
+  draw(cam.tex, VIEWS[0], { mvp: new DOMMatrix().scale(1 / half[0], -1 / half[1], 0), half, focal, soft: 0.0001, alpha: 1 - paper });
+  const lens = new DOMMatrix([1 / half[0], 0, 0, 0, 0, -1 / half[1], 0, 0, 0, 0, 0, -1, 0, 0, 0, 0]).multiply(place).scale3d(DISTANCE);
+  VIEWS[view].pictures.forEach((name, i) => {
+    if (cards[name]) draw(cards[name], VIEWS[0], { mvp: lens.translate(...spots[i]), half: [CARD, CARD], focal: [0.5 / CARD, 0.5 / CARD], soft: 0.001, alpha: pictures });
+  });
+  if (VIEWS[view].facet) { gl.bindTexture(gl.TEXTURE_2D, cam.mix.tex); gl.generateMipmap(gl.TEXTURE_2D); }
+  return cam.mix.tex;
+}
+
+function dropMix(cam) {
+  if (!cam.mix) return;
+  gl.deleteFramebuffer(cam.mix.frame);
+  gl.deleteTexture(cam.mix.tex);
+  cam.mix = null;
+}
+
+// Where the visitor was looking at a moment in the last second or so
+function headAt(time) {
+  const after = heads.findIndex((h) => h.time >= time);
+  if (after < 1) return heads.at(after).matrix;
+  const a = heads[after - 1], b = heads[after];
+  const k = (time - a.time) / (b.time - a.time);
+  return new DOMMatrix(a.values.map((n, i) => n + (b.values[i] - n) * k));
+}
+
+function rememberHead(time, matrix) {
+  heads.push({ time, matrix, values: Array.from(matrix.toFloat64Array()) });
+  if (heads.length > 60) heads.shift();
+}
 
 // ---------- Cameras ----------
 
@@ -303,10 +432,13 @@ async function openCamera(which) {
 }
 
 // Copies the newest camera frame to the graphics chip. True if there was a new one.
-function refresh(cam, now) {
-  const tellsUs = 'requestVideoFrameCallback' in cam.video && now - cam.drawn < 200;
-  if (!cam.video.videoWidth || (tellsUs && !cam.fresh)) return false;
-  fill(cam.tex, cam.video, VIEWS[view].facet);
+function refresh(cam, now, { pictures }) {
+  const isNew = !('requestVideoFrameCallback' in cam.video) || cam.fresh || now - cam.drawn > 200;
+  const shrink = Boolean(VIEWS[view].facet) && !pictures; // the bee reads shrunken copies, except of the opening
+  if (!cam.video.videoWidth || (!isNew && cam.shrink === shrink)) return false;
+  fill(cam.tex, cam.video, shrink);
+  cam.shrink = shrink;
+  if (!isNew) return false;
   pace.pictures++;
   cam.fresh = false;
   cam.drawn = now;
@@ -314,10 +446,11 @@ function refresh(cam, now) {
 }
 
 function closeCameras() {
-  for (const { video, tex } of cams) {
-    video.srcObject.getTracks().forEach((t) => t.stop());
-    video.remove();
-    gl.deleteTexture(tex);
+  for (const cam of cams) {
+    cam.video.srcObject.getTracks().forEach((t) => t.stop());
+    cam.video.remove();
+    dropMix(cam);
+    gl.deleteTexture(cam.tex);
   }
   cams = [];
 }
@@ -343,12 +476,12 @@ function keepPace(now, wanted, slower) {
   pace.since = 0;
 }
 
-// ---------- Phone in a Cardboard-style viewer ----------
+// ---------- Phone: in the hand when upright, in a Cardboard-style viewer when sideways ----------
 
 const MM_PER_CSS_PX = 0.16; // shortcut: close for phones in general; Picture size corrects the rest
 const SCREEN_TO_LENS = 39.3; // mm, and the bend of the lenses: Google's Cardboard v2 numbers
 const CARDBOARD_LENS = [0.34, 0.55];
-const PHONE_FOCAL = 0.75; // a phone's main camera, picture widths per unit of x/z
+const PHONE_FOCAL = 0.75; // a phone's main camera, long sides of the picture per unit of x/z
 
 let detail = 1; // share of the screen's pixels that get drawn, each way
 let slowest = 0; // frames a second when detail was last lowered
@@ -362,16 +495,30 @@ function slowerPhone(fps) {
 }
 
 async function startPhone() {
+  // iPhones only answer this straight after a tap, so it goes before the camera
+  await globalThis.DeviceOrientationEvent?.requestPermission?.().catch(() => {});
+  heads = [];
+  addEventListener('deviceorientation', phoneTurned);
   say('opening');
   cams = [await openCamera({ facingMode: 'environment' })];
+  await makeCards();
+  setView(view);
+  entering = true;
   viewer.hidden = false;
   running = true;
   pace.since = 0;
-  label.shown = performance.now(); // allowing the camera can take longer than the name tag lasts
   fullScreen();
   keepAwake();
   $('next').focus({ preventScroll: true });
   requestAnimationFrame(phoneFrame);
+}
+
+// Which way the phone's camera points, from its motion sensors
+function phoneTurned({ alpha, beta, gamma }) {
+  if (alpha === null) return; // no sensors
+  rememberHead(performance.now(), new DOMMatrix()
+    .rotateAxisAngle(1, 0, 0, -90).rotateAxisAngle(0, 0, 1, alpha).rotateAxisAngle(1, 0, 0, beta).rotateAxisAngle(0, 1, 0, gamma)
+    .rotateAxisAngle(0, 0, 1, -(screen.orientation?.angle ?? window.orientation ?? 0)));
 }
 
 function phoneFrame(now) {
@@ -383,16 +530,31 @@ function phoneFrame(now) {
   keepPace(now, 60, slowerPhone);
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   const [cam] = cams;
-  refresh(cam, now);
+  const { videoWidth, videoHeight } = cam.video;
+  if (!videoWidth) return;
+  const upright = h > w;
+  const show = openingAt(now);
+  const isNew = refresh(cam, now, show);
+  if (isNew) cam.head = heads.length ? headAt(now - tune.lag) : null;
+  const focal = [videoWidth, videoHeight].map((n) => (PHONE_FOCAL * Math.max(videoWidth, videoHeight)) / n);
+  // Without motion sensors the pictures just stay in view
+  const place = opened.anchor && cam.head ? cam.head.inverse().multiply(opened.anchor) : new DOMMatrix();
+  const tex = picture(cam, isNew, show, focal, place, upright ? TALL : WIDE);
+
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.viewport(0, 0, W, H);
   gl.clearColor(0, 0, 0, 1);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  if (!cam.drawn) return;
-
+  if (upright) {
+    const fit = Math.min(1 / focal[0] / w, 1 / focal[1] / h) / 2; // the camera picture fills the screen
+    const half = [w * fit, h * fit];
+    const mvp = new DOMMatrix().scale(1 / half[0], 1 / half[1], 0);
+    draw(tex, VIEWS[view], { mvp, half, focal, soft: 0.0001, sight: show.sight });
+    const small = LABEL[0] / (half[0] * 0.92);
+    draw(label, VIEWS[0], { mvp, half, focal: LABEL_FOCAL.map((f) => f * small), shift: [0, -0.74 * half[1]], soft: 0.001, alpha: labelAlpha() });
+    return;
+  }
   const half = [(w * MM_PER_CSS_PX) / 4 / SCREEN_TO_LENS, (h * MM_PER_CSS_PX) / 2 / SCREEN_TO_LENS];
-  const focal = PHONE_FOCAL / tune.zoom;
-  const { videoWidth, videoHeight } = cam.video;
   for (const eye of [-1, 1]) {
     gl.viewport(eye < 0 ? 0 : W / 2, 0, W / 2, H);
     const eyeView = {
@@ -401,14 +563,14 @@ function phoneFrame(now) {
       offset: [(eye * ((w * MM_PER_CSS_PX) / 4 - tune.gap / 2)) / SCREEN_TO_LENS, 0],
       lens: CARDBOARD_LENS,
     };
-    draw(cam.tex, VIEWS[view], { ...eyeView, focal: [focal, (focal * videoWidth) / videoHeight] });
-    draw(label.tex, VIEWS[0], { ...eyeView, focal: LABEL_FOCAL, shift: [0, -0.4], soft: 0.001, alpha: labelAlpha() });
+    draw(tex, VIEWS[view], { ...eyeView, focal: focal.map((f) => f / tune.zoom), sight: show.sight });
+    draw(label, VIEWS[0], { ...eyeView, focal: LABEL_FOCAL, shift: [0, -0.4], soft: 0.001, alpha: labelAlpha() });
   }
 }
 
 function fullScreen() {
   // Fails without a fresh tap, so every tap in the viewer tries again. iPhones don't offer it.
-  viewer.requestFullscreen?.().then(() => screen.orientation.lock('landscape')).catch(() => {});
+  viewer.requestFullscreen?.().then(() => screen.orientation.lock('any')).catch(() => {});
 }
 async function keepAwake() { awake = await navigator.wakeLock?.request('screen').catch(() => null); }
 
@@ -416,11 +578,9 @@ async function keepAwake() { awake = await navigator.wakeLock?.request('screen')
 
 const QUEST_FOCAL = 0.677; // Quest 3 and 3S camera, picture widths per unit of x/z
 const LENS = { x: 0.032, y: -0.013, z: -0.075 }; // camera position from between the eyes, metres
-const DISTANCE = 1.5; // metres away that lines up exactly; nearer and farther things shift slightly
 let space;
 let softEdges = false;
 let bestRate = Infinity; // the fastest rate this headset has managed since the page opened
-let heads = []; // recent head positions, so a late picture is shown where it was taken
 
 async function startHeadset() {
   if (!(await navigator.xr?.isSessionSupported('immersive-ar'))) throw new Error('noVr');
@@ -452,7 +612,9 @@ async function startHeadset() {
   pace.since = 0;
   space = await session.requestReferenceSpace('local');
   heads = [];
-  label.shown = performance.now();
+  await makeCards();
+  setView(view);
+  entering = true;
   session.requestAnimationFrame(headsetFrame);
 }
 
@@ -469,27 +631,27 @@ function slowerHeadset() {
   session.renderState.baseLayer.fixedFoveation = 1;
 }
 
-function headAt(time) {
-  const after = heads.findIndex((h) => h.time >= time);
-  if (after < 1) return heads.at(after).matrix;
-  const a = heads[after - 1], b = heads[after];
-  const k = (time - a.time) / (b.time - a.time);
-  return new DOMMatrix(a.values.map((n, i) => n + (b.values[i] - n) * k));
-}
-
 function headsetFrame(now, frame) {
   frame.session.requestAnimationFrame(headsetFrame);
   const pose = frame.getViewerPose(space);
   if (!pose) return;
   if (frame.session.visibilityState === 'visible') keepPace(now, frame.session.frameRate, slowerHeadset);
   else pace.since = 0; // the headset's own menu is up, and it slows the page down
-  const values = Array.from(pose.transform.matrix);
-  const head = new DOMMatrix(values);
-  heads.push({ time: now, values, matrix: head });
-  if (heads.length > 60) heads.shift();
+  const head = new DOMMatrix(Array.from(pose.transform.matrix));
+  rememberHead(now, head);
   if (view === 0) readSticks(frame.session);
 
-  for (const cam of cams) if (refresh(cam, now) || !cam.head) cam.head = headAt(now - tune.lag);
+  const show = openingAt(now);
+  cams.forEach((cam, right) => {
+    const isNew = refresh(cam, now, show);
+    if (!cam.drawn) return;
+    if (isNew) cam.head = headAt(now - tune.lag);
+    const { videoWidth, videoHeight } = cam.video;
+    cam.focal = [QUEST_FOCAL / tune.size, ((QUEST_FOCAL / tune.size) * videoWidth) / videoHeight];
+    cam.at = cam.head.translate(right ? LENS.x : -LENS.x, LENS.y, LENS.z).rotate(tune.tilt, tune.turn, 0);
+    // Before the headset's own picture is started, because going back to it would lose the soft edges
+    cam.shown = picture(cam, isNew, show, cam.focal, cam.at.inverse().multiply(opened.anchor), WIDE);
+  });
 
   const layer = frame.session.renderState.baseLayer;
   gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
@@ -499,19 +661,12 @@ function headsetFrame(now, frame) {
     const { x, y, width, height } = layer.getViewport(eye);
     gl.viewport(x, y, width, height);
     const camera = new DOMMatrix(Array.from(eye.projectionMatrix)).multiply(new DOMMatrix(Array.from(eye.transform.inverse.matrix)));
-    const side = eye.eye === 'right' && cams[1] ? 1 : 0;
-    const cam = cams[side];
-    const { videoWidth, videoHeight } = cam.video;
+    const cam = cams[eye.eye === 'right' && cams[1] ? 1 : 0];
     if (cam.drawn) {
-      const focal = [QUEST_FOCAL / tune.size, ((QUEST_FOCAL / tune.size) * videoWidth) / videoHeight];
-      draw(cam.tex, VIEWS[view], {
-        mvp: camera.multiply(cam.head).translate(side ? LENS.x : -LENS.x, LENS.y, LENS.z).rotate(tune.tilt, tune.turn, 0).scale(DISTANCE),
-        half: focal.map((f) => 0.5 / f),
-        focal,
-      });
+      draw(cam.shown, VIEWS[view], { mvp: camera.multiply(cam.at).scale3d(DISTANCE), half: cam.focal.map((f) => 0.5 / f), focal: cam.focal, sight: show.sight });
     }
-    draw(label.tex, VIEWS[0], {
-      mvp: camera.multiply(head).translate(0, -0.6, 0).scale(DISTANCE),
+    draw(label, VIEWS[0], {
+      mvp: camera.multiply(head).translate(0, -0.6, 0).scale3d(DISTANCE),
       half: LABEL, focal: LABEL_FOCAL, soft: 0.001, alpha: labelAlpha(),
     });
   }
@@ -539,7 +694,7 @@ function readSticks({ inputSources }) {
 async function start(i) {
   try {
     if (!gl) throw new Error('noVr');
-    setView(i);
+    view = i;
     await (HEADSET ? startHeadset() : startPhone());
     if (running || session) say('');
   } catch (e) {
@@ -555,6 +710,7 @@ function stop() {
   session = null;
   ending?.end().catch(() => {}); // already over when the visitor left from inside the headset
   awake?.release();
+  removeEventListener('deviceorientation', phoneTurned);
   closeCameras();
   save('tune', tune);
   viewer.hidden = true;
