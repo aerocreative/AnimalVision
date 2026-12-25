@@ -26,8 +26,8 @@ const url = `http://localhost:${server.address().port}/`;
 // Four known colours, or SCENE. The left and right cameras differ in the top strip.
 const fakeCameras = ({ scene, labels }) => {
   window.asked = [];
-  const make = (which) => {
-    const [w, h] = innerHeight > innerWidth ? [960, 1280] : [1280, 960]; // phones turn the picture with the screen
+  const make = (which, tall = 960) => {
+    const [w, h] = innerHeight > innerWidth ? [960, 1280] : [1280, tall]; // phones turn the picture with the screen
     const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
     const x = c.getContext('2d', { willReadFrequently: true });
     const img = new Image();
@@ -46,7 +46,7 @@ const fakeCameras = ({ scene, labels }) => {
   navigator.mediaDevices.getUserMedia = async ({ video }) => {
     window.asked.push(video);
     if (window.refuse) throw new DOMException('no', 'NotAllowedError');
-    return make(Number(video.deviceId?.exact ?? 0));
+    return make(Number(video.deviceId?.exact ?? 0), video.height?.ideal);
   };
   navigator.mediaDevices.enumerateDevices = async () => labels.map((label, i) => ({ kind: 'videoinput', deviceId: String(i), label }));
 };
@@ -97,7 +97,7 @@ async function open({ quest, ...options }, labels) {
       window.device = new IWER.XRDevice(IWER.metaQuest3);
       window.device.installRuntime({ forceInstall: true });
       window.device.stereoEnabled = true;
-      localStorage.tune = '{"lag":1500}'; // a very slow camera, so the test can catch a picture in between
+      localStorage.tune = '{"lag":1000}'; // a very slow camera, so the test can catch a picture in between
     });
   }
   await page.goto(url);
@@ -129,8 +129,8 @@ async function phone() {
   }, (await page.screenshot({ type: 'png' })).toString('base64'));
   const stages = [ // what the opening shows, and when
     ['paper', 700, (who) => [PAPER, PAPER].map((c) => seenBy('human', c))],
-    ['sight', 2000, (who) => [PAPER, PAPER].map((c) => seenBy(who, c))],
-    ['live', 2300, (who) => ['#466e28', '#6ea0dc'].map((c) => seenBy(who, c))],
+    ['sight', 5000, (who) => [PAPER, PAPER].map((c) => seenBy(who, c))],
+    ['live', 4500, (who) => ['#466e28', '#6ea0dc'].map((c) => seenBy(who, c))],
   ];
   for (const name of ['bee', 'bear', 'deer', 'snake', 'human']) {
     for (const [stage, ms, want] of name === 'human' ? [['live', 700, stages[2][2]]] : stages) {
@@ -140,9 +140,12 @@ async function phone() {
       const seen = await sample();
       for (const side of ['left', 'right']) want(name).forEach((c, i) => near(seen[side][i], c, `${name} ${stage} ${side} ${i ? 'sky' : 'leaf'}`));
     }
+    if (name === 'bee') await wait(page, 3000); // to the very end of its opening
     await page.locator('#next').click({ position: { x: 200, y: 150 } });
     await page.waitForTimeout(250);
   }
+  await wait(page, 1200);
+  if (!scene) near((await sample()).left[0], seenBy('bee', '#466e28'), 'the bee, seen before, goes straight to the live camera');
   await page.locator('#menu summary').click();
   await page.locator('#zoom').fill('1.4');
   await page.locator('#gap').fill('60');
@@ -164,54 +167,59 @@ async function phone() {
   console.log('phone: ok');
 }
 
-// An iPhone held upright: asks for motion first, fills the screen, and the pictures stay put as it turns
-async function upright() {
-  const { page, problems } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ['Back Camera']);
+// An iPhone with its rotation locked, so the page stays upright: the split picture waits until the phone is on
+// its side, then gets drawn sideways, and the pictures stay put as the phone turns
+async function iphone() {
+  const { page, problems } = await open({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }, ['Back Camera', 'Back Ultra Wide Camera', 'Front Camera']);
   await page.evaluate(() => {
     DeviceOrientationEvent.requestPermission = async () => { window.motion = { tapped: navigator.userActivation.isActive, cameras: window.asked.length }; return 'granted'; };
     window.stopped = performance.now();
-    window.turn = 0;
-    setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: (window.turn + 360) % 360, beta: 80, gamma: 0 })), 16);
+    window.held = { alpha: 0, beta: 80, gamma: 0 };
+    setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', window.held)), 16);
   });
+  const hold = (held) => page.evaluate((held) => { window.held = held; }, held);
   await page.locator('[data-view="2"]').click();
   await page.waitForFunction(() => !document.getElementById('viewer').hidden);
   assert.deepEqual(await page.evaluate(() => window.motion), { tapped: true, cameras: 0 }, 'asks for motion in the tap, before the camera');
-  const shoot = async (name) => {
-    const shot = await page.screenshot({ type: 'png', ...(SHOTS && { path: `${SHOTS}/upright-${name}.png` }) });
-    return page.evaluate(async (b64) => {
+  assert.equal(await page.evaluate(() => window.asked.at(-1).deviceId?.exact), '1', 'picks the widest back camera');
+  await wait(page, 5000);
+  assert.ok(await page.locator('#turn').isVisible(), 'asks to be turned sideways');
+  await hold({ alpha: 0, beta: 0, gamma: -85 }); // right edge up
+  await wait(page, 100);
+  await wait(page, 100);
+  assert.ok(await page.locator('#turn').isHidden());
+  // Name tags of the hanging pictures in each eye, as x/z on the screen seen through that eye's lens
+  const tags = async (name) => {
+    const shot = await page.screenshot({ type: 'png', ...(SHOTS && { path: `${SHOTS}/iphone-${name}.png` }) });
+    const strips = await page.evaluate(async (b64) => {
       const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
-      const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height });
-      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
-      const dot = (fx, fy) => [...x.getImageData(img.width * fx, img.height * fy, 1, 1).data];
-      // The middle picture's name tag
-      const tag = x.getImageData(0, img.height * 0.53, img.width, img.height * 0.04);
-      return { corners: [dot(0.01, 0.8), dot(0.99, 0.8)], tag: { data: [...tag.data], width: tag.width, gap: 40 } };
+      const c = Object.assign(document.createElement('canvas'), { width: img.height, height: img.width });
+      const x = c.getContext('2d'); x.rotate(-Math.PI / 2); x.drawImage(img, -img.width, 0); // as the viewer sees it
+      return [0, c.width / 2].map((from) => ({ data: [...x.getImageData(from, c.height / 2 + 22, c.width / 2, 22).data], width: c.width / 2, gap: 30 }));
     }, shot.toString('base64'));
+    const perUnit = (39.3 / 0.16) * 2;
+    return strips.map((strip, right) => tagsIn(strip, seenBy('bear', PAPER)).map((x) => (x - (right ? 400 : strip.width - 400)) / perUnit));
   };
   await wait(page, 700);
-  await shoot('paper');
-  await wait(page, 2000);
-  await shoot('sight');
-  await wait(page, 2300);
-  const before = await shoot('live');
-  await page.evaluate(() => { window.turn = -7; }); // seven degrees to the right
-  await wait(page, 300);
-  await wait(page, 300);
-  const after = await shoot('turned');
-  if (!scene) {
-    near(before.corners[0], seenBy('bear', '#ff6700'), 'fills the screen on the left');
-    near(before.corners[1], seenBy('bear', '#ffffff'), 'fills the screen on the right');
-    const tags = [before, after].map(({ tag }) => tagsIn(tag, seenBy('bear', PAPER))[0]);
-    const across = 0.308; // half the screen's width, as x/z
-    near([(tags[0] / 390 - 1) * across], [0.1], 'the middle picture hangs just right of centre', 0.01);
-    near([(tags[1] / 390 - 1) * across], [Math.tan(Math.atan(0.1) - (7 * Math.PI) / 180)], 'and slides left when the phone turns right', 0.012);
+  await tags('paper');
+  await wait(page, 4600);
+  await tags('sight');
+  await wait(page, 4800);
+  const lens = (p) => { let v = p; for (let i = 0; i < 9; i++) v = p / (1 + v * v * (0.34 + 0.55 * v * v)); return v; };
+  const before = await tags('live');
+  await hold({ alpha: 353, beta: 0, gamma: -85 }); // seven degrees to the right
+  await wait(page, 200);
+  await wait(page, 200);
+  const after = await tags('turned');
+  if (!scene) for (const eye of [0, 1]) {
+    near(before[eye], [-0.35, 0, 0.35].map(lens), 'pictures hang in front of each eye', 0.012);
+    near([after[eye].at(-2)], [lens(-Math.tan((7 * Math.PI) / 180))], 'and slide left when the phone turns right', 0.015);
   }
   await page.locator('#menu summary').click();
-  assert.ok(await page.locator('#gap').isHidden(), 'no viewer settings when held upright');
   await page.locator('#leave').click();
   assert.ok(await page.locator('#viewer').isHidden());
   assert.deepEqual(problems, []);
-  console.log('phone held upright: ok');
+  console.log('iphone, rotation locked: ok');
 }
 
 async function quest3() {
@@ -252,7 +260,7 @@ async function quest3() {
     if (name !== 'bee') await trigger();
     await page.waitForTimeout(300);
     await page.evaluate(() => { window.stopped = performance.now(); });
-    for (const [stage, ms] of [['paper', 400], ['sight', 2000], ['live', 2400]]) {
+    for (const [stage, ms] of [['paper', 400], ['sight', 5000], ['live', 4700]]) {
       await wait(page, ms);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/quest-${name}-${stage}.png` });
     }
@@ -264,9 +272,11 @@ async function quest3() {
         const places = tagsIn(eye, tag).map((x) => across(eye, x));
         near(places, [-0.35, 0, 0.35].map((x) => x + (right ? -0.021 : 0.021)), `pictures in the ${right ? 'right' : 'left'} eye`, 0.012);
       });
+      // The bear's colors reach the edges of the view, past what the camera sees
+      for (const { data } of await strip(-0.85, -0.8)) for (let i = 0; i < data.length; i += 4) assert.ok(data[i] > 40, `dark at ${i / 4}`);
       await face(12); // and they stay put when the head turns left
-      await wait(page, 1600);
-      await wait(page, 1600);
+      await wait(page, 50);
+      await wait(page, 1060);
       const [left] = await strip(-0.1, -0.03);
       near([across(left, tagsIn(left, tag)[1])], [Math.tan((12 * Math.PI) / 180) + 0.021], 'the middle picture after turning', 0.015);
       await face(0);
@@ -330,7 +340,7 @@ async function quest3() {
 }
 
 await phone();
-await upright();
+await iphone();
 await quest3();
 await browser.close();
 server.close();

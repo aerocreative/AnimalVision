@@ -3,9 +3,11 @@
 Look around as a honey bee, a black bear, a mule deer or a garter snake. One web page runs both versions:
 
 - **Quest 3 or 3S:** each eye sees through its own headset camera.
-- **iPhone or Android phone:** held upright, the back camera fills the screen. Turned sideways, it splits into a left and a right picture for a Cardboard-style viewer.
+- **iPhone or Android phone in a VR viewer:** the back camera, split into a left and a right picture. An iPhone with a 0.5x camera uses that one, because it fills more of the view.
 
-Each animal opens on paper with its three pictures from the poster. They show in our colors first, then the way the animal sees them. After about three seconds the paper melts into the live camera, and the pictures hang in the room for a few seconds more.
+What you see is the device's live camera, with the animal's colors and lenses applied as you look around. The effect covers the whole view. Past the edges of the camera picture it carries on as a blur made from the nearest colors. On the Quest the room shows through that part a little.
+
+The first time a visitor picks an animal, its three pictures from the poster come up for ten seconds, in our colors and then the way the animal sees them. They melt into the live camera and hang in the room about three seconds more. When the visitor comes back to that animal, it goes straight to the live camera. A new visitor who starts from the page gets the openings again. The times are `SIGHT_MS`, `LIVE_MS` and `LEAVE_MS` in `app.js`.
 
 It goes with the Animal POV Goggles poster, in English and Spanish.
 
@@ -34,11 +36,11 @@ npm install
 npm test
 ```
 
-This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors at each step of an opening, that left and right get the right camera, that the camera picture and the hanging pictures are the right size, and that they stay put when the head or the phone turns. It can't check a real headset's cameras.
+This runs the real page in Chromium with a pretend phone camera and Meta's own headset emulator. It checks the colors at each step of an opening, that left and right get the right camera, that the camera picture and the hanging pictures are the right size, and that they stay put when the head or the phone turns. It also checks an iPhone with its rotation locked. It can't check a real headset's cameras.
 
 ## Speed
 
-- The headset is asked for its fastest frame rate, up to 120 a second. When frames run late for two seconds, the app softens the far edges, then steps down one rate at a time, no lower than 72.
+- The headset is asked for its fastest frame rate, up to 120 a second. When frames run late for two seconds, the app draws the far edges less finely, then steps down one rate at a time, no lower than 72.
 - A phone that can't hold 60 draws fewer pixels. If that doesn't help, it goes back to sharp.
 - To see the numbers, add `?speed` to the address. The name tag then stays up and shows frames a second, and how many new pictures a second each camera sends.
 
@@ -46,9 +48,9 @@ This runs the real page in Chromium with a pretend phone camera and Meta's own h
 
 The camera sets how fast the world itself updates. The frame rate sets how steady the picture feels when you turn your head.
 
-## Lining up the Quest picture
+## Lining up the picture
 
-Change to Your eyes, where the room shows around the camera picture.
+On a phone, the Menu has two sliders: the space between the two pictures, and the picture size. On a Quest, change to Your eyes, where the room shows around the camera picture.
 
 | Control | What it changes |
 | --- | --- |

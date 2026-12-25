@@ -6,7 +6,7 @@
 <!-- connect-src 'none': the page has no way to send the camera picture anywhere -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>See like an animal</title>
-<meta name="description" content="Look around as a honey bee, a black bear, a mule deer or a garter snake, on a Meta Quest 3 or a phone.">
+<meta name="description" content="Look around as a honey bee, a black bear, a mule deer or a garter snake, on a Meta Quest 3 or a phone in a VR viewer.">
 <meta name="theme-color" content="#efe6d2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
   <header>
     <h1 data-t="title">See like an animal</h1>
     <button id="lang" type="button" lang="es">Español</button>
-    <p data-t="lede">Pick an animal. You start with pictures from its world, then look around yours through its eyes.</p>
+    <p data-t="lede">Pick an animal. You see pictures from its world for ten seconds, then look through your own cameras with its eyes.</p>
   </header>
 
   <main>
@@ -59,12 +59,12 @@
       <section>
         <h2 data-t="phoneHead">On an iPhone or Android phone</h2>
         <ol>
-          <li data-t="phone1">Pick an animal and allow the camera. If the phone asks about motion, allow that too, so the pictures stay put when you turn.</li>
-          <li data-t="phone2">Hold the phone up and look around.</li>
-          <li data-t="phone3">Have a viewer with a hole for the camera? Turn the phone sideways to get a picture for each eye, then slide it in.</li>
+          <li data-t="phone1">Use a VR viewer with a hole for the phone's camera.</li>
+          <li data-t="phone2">Pick an animal and allow the camera. If the phone asks about motion, allow that too, so the pictures stay put when you turn.</li>
+          <li data-t="phone3">Turn the phone sideways and slide it into the viewer. The pictures wait until you turn it.</li>
           <li data-t="phone4">Tap the screen, or press the viewer's button, for the next animal.</li>
         </ol>
-        <p data-t="phoneFix">Still one picture when you turn it sideways? Turn off the phone's rotation lock. Seeing double in the viewer? Open Menu and move the two pictures closer or farther apart. On an iPhone, Share then Add to Home Screen gives you the full screen.</p>
+        <p data-t="phoneFix">Seeing double? Open Menu and move the two pictures closer or farther apart. Things look too big or too small? Change the picture size there. On an iPhone, Share then Add to Home Screen gives you the full screen.</p>
       </section>
     </div>
   </main>
@@ -77,6 +77,7 @@
       <p data-t="factBear">Black bear: two kinds of color cells, where we have three. Exact numbers for black bears weren't available, so the colors use the polar bear's.</p>
       <p data-t="factDeer">Mule deer: the numbers come from white-tailed deer, a close relative. Deer see much less fine detail than we do, about what these cameras pick up.</p>
       <p data-t="factSnake">Garter snake: the western terrestrial garter snake lives just north of Nederland, at Caribou Ranch. The colors come from the common garter snake and the sharpness from a water snake, both close relatives. Its ultraviolet is missing here too. Garter snakes can't sense heat the way rattlesnakes do.</p>
+      <p data-t="factEdges">The edges of the view: the cameras see less than you do, so the outer part is a blur made from the nearest colors.</p>
       <p><span data-t="sources">Sources:</span>
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3584085">Streinzer 2013</a>,
         <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5382694">Rigosi 2017</a>,
@@ -116,10 +117,11 @@
 <div id="viewer" hidden>
   <canvas></canvas>
   <button id="next" type="button" data-label="next" aria-label="Next animal"></button>
+  <p id="turn" data-t="turn" hidden>Turn the phone sideways and slide it into the viewer.</p>
   <details id="menu">
     <summary data-t="menu">Menu</summary>
-    <label class="wide"><span data-t="gap">Space between pictures</span> <input id="gap" type="range" min="50" max="76" step="0.5"></label>
-    <label class="wide"><span data-t="zoom">Picture size</span> <input id="zoom" type="range" min="0.6" max="1.8" step="0.05"></label>
+    <label><span data-t="gap">Space between pictures</span> <input id="gap" type="range" min="50" max="76" step="0.5"></label>
+    <label><span data-t="zoom">Picture size</span> <input id="zoom" type="range" min="0.6" max="1.8" step="0.05"></label>
     <button id="leave" type="button" data-t="leave">Leave</button>
   </details>
 </div>
